@@ -1,0 +1,435 @@
+[
+ {
+  "name": "clean public site passes",
+  "table": "release",
+  "facts": {
+   "kind": "public-site",
+   "authorized": true,
+   "milestone_closed": true,
+   "tests_passed": true,
+   "secrets_found": 0,
+   "pii_found": 0,
+   "eye_reviewed": true,
+   "qa_findings": 0,
+   "licenses_ok": true,
+   "vulns": 0,
+   "signed": false,
+   "docs_updated": true,
+   "from_allowlist": true
+  },
+  "expect": {
+   "decision": "allow"
+  }
+ },
+ {
+  "name": "unknown kind refused",
+  "table": "release",
+  "facts": {
+   "kind": "tweet",
+   "authorized": true,
+   "milestone_closed": true,
+   "tests_passed": true,
+   "secrets_found": 0,
+   "pii_found": 0,
+   "eye_reviewed": true,
+   "qa_findings": 0,
+   "licenses_ok": true,
+   "vulns": 0,
+   "signed": false,
+   "docs_updated": true,
+   "from_allowlist": true
+  },
+  "expect": {
+   "decision": "deny",
+   "reason": "unknown kind of release"
+  }
+ },
+ {
+  "name": "secret blocks even a private commit",
+  "table": "release",
+  "facts": {
+   "kind": "private-commit",
+   "authorized": true,
+   "milestone_closed": true,
+   "tests_passed": true,
+   "secrets_found": 1,
+   "pii_found": 0,
+   "eye_reviewed": true,
+   "qa_findings": 0,
+   "licenses_ok": true,
+   "vulns": 0,
+   "signed": false,
+   "docs_updated": true,
+   "from_allowlist": true
+  },
+  "expect": {
+   "decision": "deny"
+  }
+ },
+ {
+  "name": "private commit needs no owner sign-off",
+  "table": "release",
+  "facts": {
+   "kind": "private-commit",
+   "authorized": false,
+   "milestone_closed": false,
+   "tests_passed": true,
+   "secrets_found": 0,
+   "pii_found": 0,
+   "eye_reviewed": true,
+   "qa_findings": 0,
+   "licenses_ok": true,
+   "vulns": 0,
+   "signed": false,
+   "docs_updated": true,
+   "from_allowlist": true
+  },
+  "expect": {
+   "decision": "allow"
+  }
+ },
+ {
+  "name": "no authorization, no public release",
+  "table": "release",
+  "facts": {
+   "kind": "public-site",
+   "authorized": false,
+   "milestone_closed": true,
+   "tests_passed": true,
+   "secrets_found": 0,
+   "pii_found": 0,
+   "eye_reviewed": true,
+   "qa_findings": 0,
+   "licenses_ok": true,
+   "vulns": 0,
+   "signed": false,
+   "docs_updated": true,
+   "from_allowlist": true
+  },
+  "expect": {
+   "decision": "deny",
+   "reason": "the owner has not authorized this milestone's release"
+  }
+ },
+ {
+  "name": "PII blocks public repo",
+  "table": "release",
+  "facts": {
+   "kind": "public-repo",
+   "authorized": true,
+   "milestone_closed": true,
+   "tests_passed": true,
+   "secrets_found": 0,
+   "pii_found": 2,
+   "eye_reviewed": true,
+   "qa_findings": 0,
+   "licenses_ok": true,
+   "vulns": 0,
+   "signed": false,
+   "docs_updated": true,
+   "from_allowlist": true
+  },
+  "expect": {
+   "decision": "deny",
+   "reason": "personal or confidential data found"
+  }
+ },
+ {
+  "name": "not from allowlist blocked",
+  "table": "release",
+  "facts": {
+   "kind": "public-site",
+   "authorized": true,
+   "milestone_closed": true,
+   "tests_passed": true,
+   "secrets_found": 0,
+   "pii_found": 0,
+   "eye_reviewed": true,
+   "qa_findings": 0,
+   "licenses_ok": true,
+   "vulns": 0,
+   "signed": false,
+   "docs_updated": true,
+   "from_allowlist": false
+  },
+  "expect": {
+   "decision": "deny"
+  }
+ },
+ {
+  "name": "eye review required",
+  "table": "release",
+  "facts": {
+   "kind": "public-site",
+   "authorized": true,
+   "milestone_closed": true,
+   "tests_passed": true,
+   "secrets_found": 0,
+   "pii_found": 0,
+   "eye_reviewed": false,
+   "qa_findings": 0,
+   "licenses_ok": true,
+   "vulns": 0,
+   "signed": false,
+   "docs_updated": true,
+   "from_allowlist": true
+  },
+  "expect": {
+   "decision": "deny"
+  }
+ },
+ {
+  "name": "open QA findings block",
+  "table": "release",
+  "facts": {
+   "kind": "public-site",
+   "authorized": true,
+   "milestone_closed": true,
+   "tests_passed": true,
+   "secrets_found": 0,
+   "pii_found": 0,
+   "eye_reviewed": true,
+   "qa_findings": 3,
+   "licenses_ok": true,
+   "vulns": 0,
+   "signed": false,
+   "docs_updated": true,
+   "from_allowlist": true
+  },
+  "expect": {
+   "decision": "deny",
+   "reason": "QA findings are open"
+  }
+ },
+ {
+  "name": "open milestone blocks",
+  "table": "release",
+  "facts": {
+   "kind": "public-site",
+   "authorized": true,
+   "milestone_closed": false,
+   "tests_passed": true,
+   "secrets_found": 0,
+   "pii_found": 0,
+   "eye_reviewed": true,
+   "qa_findings": 0,
+   "licenses_ok": true,
+   "vulns": 0,
+   "signed": false,
+   "docs_updated": true,
+   "from_allowlist": true
+  },
+  "expect": {
+   "decision": "deny",
+   "reason": "the milestone review is not closed"
+  }
+ },
+ {
+  "name": "unsigned app build blocked",
+  "table": "release",
+  "facts": {
+   "kind": "app-build",
+   "authorized": true,
+   "milestone_closed": true,
+   "tests_passed": true,
+   "secrets_found": 0,
+   "pii_found": 0,
+   "eye_reviewed": true,
+   "qa_findings": 0,
+   "licenses_ok": true,
+   "vulns": 0,
+   "signed": false,
+   "docs_updated": true,
+   "from_allowlist": true
+  },
+  "expect": {
+   "decision": "deny",
+   "reason": "app builds must be signed and notarized"
+  }
+ },
+ {
+  "name": "signed app build passes",
+  "table": "release",
+  "facts": {
+   "kind": "app-build",
+   "authorized": true,
+   "milestone_closed": true,
+   "tests_passed": true,
+   "secrets_found": 0,
+   "pii_found": 0,
+   "eye_reviewed": true,
+   "qa_findings": 0,
+   "licenses_ok": true,
+   "vulns": 0,
+   "signed": true,
+   "docs_updated": true,
+   "from_allowlist": true
+  },
+  "expect": {
+   "decision": "allow"
+  }
+ },
+ {
+  "name": "app build ignores public-only PII rule? no: app has no PII check, still passes",
+  "table": "release",
+  "facts": {
+   "kind": "app-build",
+   "authorized": true,
+   "milestone_closed": true,
+   "tests_passed": true,
+   "secrets_found": 0,
+   "pii_found": 0,
+   "eye_reviewed": true,
+   "qa_findings": 0,
+   "licenses_ok": true,
+   "vulns": 0,
+   "signed": true,
+   "docs_updated": true,
+   "from_allowlist": true
+  },
+  "expect": {
+   "decision": "allow"
+  }
+ },
+ {
+  "name": "licence violation blocks",
+  "table": "release",
+  "facts": {
+   "kind": "public-site",
+   "authorized": true,
+   "milestone_closed": true,
+   "tests_passed": true,
+   "secrets_found": 0,
+   "pii_found": 0,
+   "eye_reviewed": true,
+   "qa_findings": 0,
+   "licenses_ok": false,
+   "vulns": 0,
+   "signed": false,
+   "docs_updated": true,
+   "from_allowlist": true
+  },
+  "expect": {
+   "decision": "deny"
+  }
+ },
+ {
+  "name": "vulnerability blocks",
+  "table": "release",
+  "facts": {
+   "kind": "public-site",
+   "authorized": true,
+   "milestone_closed": true,
+   "tests_passed": true,
+   "secrets_found": 0,
+   "pii_found": 0,
+   "eye_reviewed": true,
+   "qa_findings": 0,
+   "licenses_ok": true,
+   "vulns": 1,
+   "signed": false,
+   "docs_updated": true,
+   "from_allowlist": true
+  },
+  "expect": {
+   "decision": "deny"
+  }
+ },
+ {
+  "name": "docs not updated blocks",
+  "table": "release",
+  "facts": {
+   "kind": "public-site",
+   "authorized": true,
+   "milestone_closed": true,
+   "tests_passed": true,
+   "secrets_found": 0,
+   "pii_found": 0,
+   "eye_reviewed": true,
+   "qa_findings": 0,
+   "licenses_ok": true,
+   "vulns": 0,
+   "signed": false,
+   "docs_updated": false,
+   "from_allowlist": true
+  },
+  "expect": {
+   "decision": "deny"
+  }
+ },
+ {
+  "name": "all met closes",
+  "table": "review",
+  "facts": {
+   "dod_met": true,
+   "blockers": 0,
+   "demo_recorded": true,
+   "retro_written": true,
+   "lessons_filed": true,
+   "owner_accepted": true
+  },
+  "expect": {
+   "outcome": "closed"
+  }
+ },
+ {
+  "name": "blocker holds",
+  "table": "review",
+  "facts": {
+   "dod_met": true,
+   "blockers": 1,
+   "demo_recorded": true,
+   "retro_written": true,
+   "lessons_filed": true,
+   "owner_accepted": true
+  },
+  "expect": {
+   "outcome": "held"
+  }
+ },
+ {
+  "name": "no demo holds",
+  "table": "review",
+  "facts": {
+   "dod_met": true,
+   "blockers": 0,
+   "demo_recorded": false,
+   "retro_written": true,
+   "lessons_filed": true,
+   "owner_accepted": true
+  },
+  "expect": {
+   "outcome": "held"
+  }
+ },
+ {
+  "name": "awaits owner",
+  "table": "review",
+  "facts": {
+   "dod_met": true,
+   "blockers": 0,
+   "demo_recorded": true,
+   "retro_written": true,
+   "lessons_filed": true,
+   "owner_accepted": false
+  },
+  "expect": {
+   "outcome": "awaiting-owner"
+  }
+ },
+ {
+  "name": "no retro holds",
+  "table": "review",
+  "facts": {
+   "dod_met": true,
+   "blockers": 0,
+   "demo_recorded": true,
+   "retro_written": false,
+   "lessons_filed": true,
+   "owner_accepted": true
+  },
+  "expect": {
+   "outcome": "held"
+  }
+ }
+]

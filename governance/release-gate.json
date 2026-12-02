@@ -1,0 +1,414 @@
+{
+ "nodes": [
+  {
+   "id": "in",
+   "type": "inputNode",
+   "position": {
+    "x": 100,
+    "y": 200
+   },
+   "name": "Request"
+  },
+  {
+   "id": "t",
+   "type": "decisionTableNode",
+   "position": {
+    "x": 380,
+    "y": 200
+   },
+   "name": "Release gate",
+   "content": {
+    "hitPolicy": "first",
+    "inputs": [
+     {
+      "id": "i0",
+      "name": "Kind of release",
+      "field": "kind",
+      "type": "expression"
+     },
+     {
+      "id": "i1",
+      "name": "Owner authorized this milestone",
+      "field": "authorized",
+      "type": "expression"
+     },
+     {
+      "id": "i2",
+      "name": "Milestone review closed",
+      "field": "milestone_closed",
+      "type": "expression"
+     },
+     {
+      "id": "i3",
+      "name": "Tests passed",
+      "field": "tests_passed",
+      "type": "expression"
+     },
+     {
+      "id": "i4",
+      "name": "Secrets found (gitleaks)",
+      "field": "secrets_found",
+      "type": "expression"
+     },
+     {
+      "id": "i5",
+      "name": "Personal/confidential findings",
+      "field": "pii_found",
+      "type": "expression"
+     },
+     {
+      "id": "i6",
+      "name": "Every page and picture reviewed by eye",
+      "field": "eye_reviewed",
+      "type": "expression"
+     },
+     {
+      "id": "i7",
+      "name": "QA findings open",
+      "field": "qa_findings",
+      "type": "expression"
+     },
+     {
+      "id": "i8",
+      "name": "Licences allowed (cargo-deny)",
+      "field": "licenses_ok",
+      "type": "expression"
+     },
+     {
+      "id": "i9",
+      "name": "Known vulnerabilities (cargo-audit)",
+      "field": "vulns",
+      "type": "expression"
+     },
+     {
+      "id": "i10",
+      "name": "Signed and notarized",
+      "field": "signed",
+      "type": "expression"
+     },
+     {
+      "id": "i11",
+      "name": "Journal, docs and changelog updated",
+      "field": "docs_updated",
+      "type": "expression"
+     },
+     {
+      "id": "i12",
+      "name": "Built from the export allowlist",
+      "field": "from_allowlist",
+      "type": "expression"
+     }
+    ],
+    "outputs": [
+     {
+      "id": "o0",
+      "name": "Decision",
+      "field": "decision",
+      "type": "expression"
+     },
+     {
+      "id": "o1",
+      "name": "Reason",
+      "field": "reason",
+      "type": "expression"
+     }
+    ],
+    "rules": [
+     {
+      "_id": "r00",
+      "i0": "not ($ in [\"private-commit\", \"public-repo\", \"public-site\", \"app-build\"])",
+      "i1": "",
+      "i2": "",
+      "i3": "",
+      "i4": "",
+      "i5": "",
+      "i6": "",
+      "i7": "",
+      "i8": "",
+      "i9": "",
+      "i10": "",
+      "i11": "",
+      "i12": "",
+      "o0": "\"deny\"",
+      "o1": "\"unknown kind of release\""
+     },
+     {
+      "_id": "r01",
+      "i0": "",
+      "i1": "",
+      "i2": "",
+      "i3": "false",
+      "i4": "",
+      "i5": "",
+      "i6": "",
+      "i7": "",
+      "i8": "",
+      "i9": "",
+      "i10": "",
+      "i11": "",
+      "i12": "",
+      "o0": "\"deny\"",
+      "o1": "\"tests did not pass\""
+     },
+     {
+      "_id": "r02",
+      "i0": "",
+      "i1": "",
+      "i2": "",
+      "i3": "",
+      "i4": "> 0",
+      "i5": "",
+      "i6": "",
+      "i7": "",
+      "i8": "",
+      "i9": "",
+      "i10": "",
+      "i11": "",
+      "i12": "",
+      "o0": "\"deny\"",
+      "o1": "\"a secret was found; nothing ships until it is removed and rotated\""
+     },
+     {
+      "_id": "r03",
+      "i0": "\"private-commit\"",
+      "i1": "",
+      "i2": "",
+      "i3": "",
+      "i4": "",
+      "i5": "",
+      "i6": "",
+      "i7": "",
+      "i8": "",
+      "i9": "",
+      "i10": "",
+      "i11": "",
+      "i12": "",
+      "o0": "\"allow\"",
+      "o1": "\"private commit: tests pass and no secrets\""
+     },
+     {
+      "_id": "r04",
+      "i0": "",
+      "i1": "",
+      "i2": "",
+      "i3": "",
+      "i4": "",
+      "i5": "",
+      "i6": "",
+      "i7": "",
+      "i8": "",
+      "i9": "",
+      "i10": "",
+      "i11": "false",
+      "i12": "",
+      "o0": "\"deny\"",
+      "o1": "\"journal, docs or changelog not updated: a change is not done until it is written down\""
+     },
+     {
+      "_id": "r05",
+      "i0": "",
+      "i1": "",
+      "i2": "",
+      "i3": "",
+      "i4": "",
+      "i5": "",
+      "i6": "",
+      "i7": "",
+      "i8": "false",
+      "i9": "",
+      "i10": "",
+      "i11": "",
+      "i12": "",
+      "o0": "\"deny\"",
+      "o1": "\"a dependency licence is not on the allowed list\""
+     },
+     {
+      "_id": "r06",
+      "i0": "",
+      "i1": "",
+      "i2": "",
+      "i3": "",
+      "i4": "",
+      "i5": "",
+      "i6": "",
+      "i7": "",
+      "i8": "",
+      "i9": "> 0",
+      "i10": "",
+      "i11": "",
+      "i12": "",
+      "o0": "\"deny\"",
+      "o1": "\"a dependency has a known vulnerability\""
+     },
+     {
+      "_id": "r07",
+      "i0": "",
+      "i1": "",
+      "i2": "",
+      "i3": "",
+      "i4": "",
+      "i5": "",
+      "i6": "",
+      "i7": "> 0",
+      "i8": "",
+      "i9": "",
+      "i10": "",
+      "i11": "",
+      "i12": "",
+      "o0": "\"deny\"",
+      "o1": "\"QA findings are open\""
+     },
+     {
+      "_id": "r08",
+      "i0": "",
+      "i1": "",
+      "i2": "false",
+      "i3": "",
+      "i4": "",
+      "i5": "",
+      "i6": "",
+      "i7": "",
+      "i8": "",
+      "i9": "",
+      "i10": "",
+      "i11": "",
+      "i12": "",
+      "o0": "\"deny\"",
+      "o1": "\"the milestone review is not closed\""
+     },
+     {
+      "_id": "r09",
+      "i0": "",
+      "i1": "false",
+      "i2": "",
+      "i3": "",
+      "i4": "",
+      "i5": "",
+      "i6": "",
+      "i7": "",
+      "i8": "",
+      "i9": "",
+      "i10": "",
+      "i11": "",
+      "i12": "",
+      "o0": "\"deny\"",
+      "o1": "\"the owner has not authorized this milestone's release\""
+     },
+     {
+      "_id": "r10",
+      "i0": "\"public-repo\", \"public-site\"",
+      "i1": "",
+      "i2": "",
+      "i3": "",
+      "i4": "",
+      "i5": "",
+      "i6": "",
+      "i7": "",
+      "i8": "",
+      "i9": "",
+      "i10": "",
+      "i11": "",
+      "i12": "false",
+      "o0": "\"deny\"",
+      "o1": "\"public releases are built only from the export allowlist\""
+     },
+     {
+      "_id": "r11",
+      "i0": "\"public-repo\", \"public-site\"",
+      "i1": "",
+      "i2": "",
+      "i3": "",
+      "i4": "",
+      "i5": "> 0",
+      "i6": "",
+      "i7": "",
+      "i8": "",
+      "i9": "",
+      "i10": "",
+      "i11": "",
+      "i12": "",
+      "o0": "\"deny\"",
+      "o1": "\"personal or confidential data found\""
+     },
+     {
+      "_id": "r12",
+      "i0": "\"public-repo\", \"public-site\"",
+      "i1": "",
+      "i2": "",
+      "i3": "",
+      "i4": "",
+      "i5": "",
+      "i6": "false",
+      "i7": "",
+      "i8": "",
+      "i9": "",
+      "i10": "",
+      "i11": "",
+      "i12": "",
+      "o0": "\"deny\"",
+      "o1": "\"not every page and picture has been reviewed by eye\""
+     },
+     {
+      "_id": "r13",
+      "i0": "\"app-build\"",
+      "i1": "",
+      "i2": "",
+      "i3": "",
+      "i4": "",
+      "i5": "",
+      "i6": "",
+      "i7": "",
+      "i8": "",
+      "i9": "",
+      "i10": "false",
+      "i11": "",
+      "i12": "",
+      "o0": "\"deny\"",
+      "o1": "\"app builds must be signed and notarized\""
+     },
+     {
+      "_id": "r14",
+      "i0": "",
+      "i1": "",
+      "i2": "",
+      "i3": "",
+      "i4": "",
+      "i5": "",
+      "i6": "",
+      "i7": "",
+      "i8": "",
+      "i9": "",
+      "i10": "",
+      "i11": "",
+      "i12": "",
+      "o0": "\"allow\"",
+      "o1": "\"every gate passed\""
+     }
+    ]
+   }
+  },
+  {
+   "id": "out",
+   "type": "outputNode",
+   "position": {
+    "x": 700,
+    "y": 200
+   },
+   "name": "Response"
+  }
+ ],
+ "edges": [
+  {
+   "id": "e1",
+   "sourceId": "in",
+   "targetId": "t",
+   "type": "edge"
+  },
+  {
+   "id": "e2",
+   "sourceId": "t",
+   "targetId": "out",
+   "type": "edge"
+  }
+ ]
+}

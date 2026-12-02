@@ -1,0 +1,28 @@
+# Dayspring public export allowlist (PUB-4). Only these paths may be published; everything else stays private.
+# One glob per line, or "source => published path" to place a file (fnmatch on repo-relative paths). Change by a reviewed commit.
+docs/architecture.html
+docs/requirements.html
+assets/background.jpg
+assets/brand/*.png
+assets/brand/*.svg
+assets/scenes/*.jpg
+build/part6-public.html
+build/part7-discipline.html
+build/spec.json
+build/hotspots.json
+build/assemble_spa.py
+build/spa-template.html
+governance/release-gate.json
+governance/milestone-review.json
+governance/run_gate.py
+governance/build_tables.py
+governance/requirements.txt
+governance/tests/cases.json
+governance/tests/cases.py
+publish/allowlist.txt
+publish/public/public-journal.md => docs/public-journal.md
+publish/public/README.md => README.md
+publish/public/LICENSE.md => LICENSE.md
+publish/public/CONTRIBUTING.md => CONTRIBUTING.md
+publish/public/SECURITY.md => SECURITY.md
+publish/site/template.html

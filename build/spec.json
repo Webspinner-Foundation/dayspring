@@ -1,0 +1,17 @@
+{
+ "comfy": "http://127.0.0.1:8188",
+ "out_dir": "~/dayspring-build/renders",
+ "width": 1664, "height": 928,
+ "style": "cinematic photograph, 35mm film still, photorealistic, physically accurate materials, soft volumetric dawn light through mist, blue-hour palette of deep indigo and lavender with warm lantern-amber highlights, shallow depth of field, calm and serene mood, ultra detailed, no text, no letters, no numbers, no logos",
+ "negative": "text, letters, words, numbers, captions, watermark, logo, signature, brand, user interface text, cartoon, illustration, 3d render look, plastic, oversaturated, lowres, blurry, noisy, deformed, extra keys, warped laptop, people, hands",
+ "images": [
+  {"id": "room", "seeds": [1101, 2202, 3303],
+   "prompt": "a quiet home study at dawn: an open silver aluminium laptop on a warm walnut desk in front of a large window, the laptop screen glowing with a soft gradient of dawn colours and nothing written on it, beyond the window a misty mountain lake with a snow-capped volcano and pine forest, cherry blossom branches at the top of the frame, a small stone lantern glowing on the windowsill, a steaming cup of tea and a small fern on the desk, a compact home wifi router with tiny green lights on a shelf, generous empty dark space on the left and right of the frame"},
+  {"id": "layers", "seeds": [4404, 5505, 6606],
+   "prompt": "an open silver aluminium laptop on a dark walnut desk at dawn, and floating above its keyboard an exploded architectural stack of four thin horizontal panes of frosted glass, each pane glowing softly from within, the lowest pane pale sage green, the next pale lavender, the next warm amber with six small glowing glass tiles resting on it, the top pane soft rose and dashed with light, fine vertical threads of golden light connecting the panes, misty lake and mountains blurred through a window behind, dark negative space on both sides, museum exhibition lighting"},
+  {"id": "outside", "seeds": [7707, 8808, 9909],
+   "prompt": "seen from behind an open laptop on a desk at a dawn window, two beams of light leave the laptop and travel out over a misty mountain lake: a narrow warm golden beam goes to three small lit doorways in a stone building on the near shore, each doorway with a brass lock, and a wide soft lavender beam goes far away to a vast glowing library city of countless lit windows rising out of the mist on the distant shore, snow-capped volcano behind, magical realism but photorealistic, empty sky above"},
+  {"id": "third-eye", "seeds": [1212, 3434, 5656],
+   "prompt": "an antique brass telescope on a tripod beside an open laptop at a dawn window, the telescope pointed across a misty mountain lake toward a distant shore where a vast library of glowing windows rises from the mist, a stone lantern glowing on the windowsill, cherry blossoms framing the top, contemplative and wise mood, wide empty space on the right side"}
+ ]
+}

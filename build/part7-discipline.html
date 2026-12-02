@@ -1,0 +1,58 @@
+<section id="discipline">
+<h2>Part 7 — How Dayspring is built: Agile, DevOps and Platform Engineering</h2>
+<p>Dayspring is built the way a careful team builds software: in small, finished steps that are shown working, checked by machines, released by rules and reviewed by people. The rules that decide a release are data in a rules engine, the same ZEN Engine the app itself uses<sup><a href="#ref-zen">[ZEN]</a></sup>, so anyone can read them as a table.</p>
+
+<h3>Agile: milestones you can see</h3>
+<ul class="reqs">
+<li><span class="req">AG-1</span> <span class="must">Must</span> plan work as milestones of two weeks or less, each with a goal in one sentence and a short list of stories (a story is one thing the owner can do afterwards that they could not do before).</li>
+<li><span class="req">AG-2</span> <span class="must">Must</span> keep a written <strong>Definition of Ready</strong> (the story says who it serves, what "working" looks like, and how it will be checked) and a <strong>Definition of Done</strong> (code reviewed, tests pass, the release gate allows it, docs and journal updated, shown working on screen).</li>
+<li><span class="req">AG-3</span> <span class="must">Must</span> close each milestone with a <strong>milestone review</strong> decided by the rules engine (<code>governance/milestone-review.json</code>): no open blockers, every story Done, a recorded demo of the working result, a retrospective (what to keep, what to change), lessons filed in the journal, and the owner's acceptance. Anything short of that holds the milestone.</li>
+<li><span class="req">AG-4</span> <span class="must">Must</span> order the backlog by cost of delay divided by size (Weighted Shortest Job First)<sup><a href="#ref-wsjf">[WSJF]</a></sup>; the owner can override any order.</li>
+<li><span class="req">AG-5</span> <span class="must">Must</span> track stories, milestones and decisions as issues in the private repository, linked from the journal.</li>
+</ul>
+
+<h3>DevOps: every change checked, every release gated</h3>
+<ul class="reqs">
+<li><span class="req">DO-1</span> <span class="must">Must</span> run continuous integration on every push: format and lint (rustfmt, Clippy), unit and integration tests, the governance table tests, licence and advisory checks (cargo-deny<sup><a href="#ref-cargo-deny">[CD]</a></sup>, cargo-audit<sup><a href="#ref-rustsec">[RS]</a></sup>) and a secret scan (gitleaks<sup><a href="#ref-gitleaks">[GL]</a></sup>).</li>
+<li><span class="req">DO-2</span> <span class="must">Must</span> let the <strong>release gate</strong> (<code>governance/release-gate.json</code>) decide every release of code or artifacts: private commits, app builds, the public repository and the public website. CI gathers the facts; the table decides; the decision and its reason are stored with the release. No person or script may bypass it; changing a rule is itself a reviewed change with tests.</li>
+<li><span class="req">DO-3</span> <span class="must">Must</span> sign and notarize every app build with a Developer ID<sup><a href="#ref-notarize">[AN]</a></sup>, publish a software bill of materials (CycloneDX)<sup><a href="#ref-cyclonedx">[CDX]</a></sup>, and pin every tool and dependency version so a build can be repeated.</li>
+<li><span class="req">DO-4</span> <span class="must">Must</span> write CI workflows in the GitHub Actions format, which Gitea Actions also runs<sup><a href="#ref-gitea-actions">[GA]</a></sup>, so the same files check the private repository and the public one.</li>
+<li><span class="req">DO-5</span> <span class="must">Must</span> measure delivery with the four DORA measures (how often we release, how long a change takes to ship, how often a release fails, how fast we recover)<sup><a href="#ref-dora">[DORA]</a></sup>, reported at each milestone review.</li>
+<li><span class="req">DO-6</span> <span class="must">Must</span> run long or repeatable build work (renders, bulk QA, releases) as Temporal workflows<sup><a href="#ref-temporal">[TMP]</a></sup> whose progress is visible live while it runs.</li>
+</ul>
+
+
+<h3>Testing at every level: TDD and BDD</h3>
+<p>Every behaviour starts as a test that fails, then the code that makes it pass, then a tidy-up with the tests still green (test-driven development). Every requirement is written as plain-language scenarios that anyone can read and the machine can run (behaviour-driven development).</p>
+<ul class="reqs">
+<li><span class="req">TS-1</span> <span class="must">Must</span> express every Must requirement as at least one Gherkin scenario (<code>Given / When / Then</code>) in <code>features/</code>, tagged with its requirement ID (for example <code>@R-4</code>). The scenarios run with cucumber-rs<sup><a href="#ref-cucumber">[CUC]</a></sup>.</li>
+<li><span class="req">TS-2</span> <span class="must">Must</span> fail the release gate when a Must requirement has no scenario, when a scenario names a requirement that does not exist, or when any scenario fails (<code>governance/req_coverage.py</code>).</li>
+<li><span class="req">TS-3</span> <span class="must">Must</span> follow red, green, refactor: a story's failing scenario or unit test is committed before the code that makes it pass, and the commit history shows that order.</li>
+<li><span class="req">TS-4</span> <span class="must">Must</span> test at every level: unit tests in Rust (<code>cargo test</code>); property tests for parsers and money arithmetic (proptest<sup><a href="#ref-proptest">[PT]</a></sup>); table tests for every ZEN decision table, as the governance tables already have; acceptance scenarios (TS-1); and end-to-end tests of the real app window.</li>
+<li><span class="req">TS-5</span> <span class="must">Must</span> drive the real app window in end-to-end tests with WebdriverIO's embedded Tauri provider (<code>tauri-plugin-wdio-webdriver</code>), because Tauri's own <code>tauri-driver</code> cannot run on macOS, where Apple provides no WKWebView driver<sup><a href="#ref-tauri-webdriver">[TWD]</a></sup><sup><a href="#ref-wdio-tauri">[WDIO]</a></sup>. The paid CrabNebula driver is not used.</li>
+<li><span class="req">TS-6</span> <span class="must">Must</span> check every outcome after acting, never assume it: a deployment is not done until a check reads it back (an HTTP probe, a screenshot, a test run), and the check's result is kept as evidence with the step.</li>
+<li><span class="req">TS-7</span> <span class="must">Must</span> state facts about machines and services only from a check made at the time, citing what was observed; anything not checked is marked unverified.</li>
+</ul>
+<h3>Platform Engineering: one paved road</h3>
+<ul class="reqs">
+<li><span class="req">PE-1</span> <span class="must">Must</span> give a newcomer one paved road: clone, run one setup command, and have the exact toolchain (pinned with mise<sup><a href="#ref-mise">[MISE]</a></sup>), then use named tasks (<code>just check</code>, <code>just app</code>, <code>just release</code>, using just<sup><a href="#ref-just">[JUST]</a></sup>) for everything else. If a task needs a second page of instructions, the road is fixed, not the page.</li>
+<li><span class="req">PE-2</span> <span class="must">Must</span> run the same tasks locally and in CI, so "it works on my machine" and "CI passed" mean the same thing.</li>
+<li><span class="req">PE-3</span> <span class="must">Must</span> use proven open-source tools with commercial-friendly licences for every part of the road, and write our own code only to connect them.</li>
+<li><span class="req">PE-4</span> <span class="must">Must</span> keep the developer's journal, the architecture and the requirements current: a change is not done until they say how things now work.</li>
+</ul>
+
+<h3>What we carry forward, and what we leave behind</h3>
+<p>Dayspring grows out of a year of proofs of concept. Some of what they taught is worth keeping; some of it was debt.</p>
+<table>
+<tr><th>We keep</th><th>We leave behind, and what replaces it</th></tr>
+<tr><td>Decisions as data in a rules engine; inference for language only</td><td>Rules written as prose in assistant instructions and enforced by hope → tables with tests, run by CI</td></tr>
+<tr><td>Proven open source first; our code only as the connecting layer</td><td>Home-grown workflow engines and governors (a custom conductor, a custom governor) → Temporal and ZEN, used as designed</td></tr>
+<tr><td>Temporal workflows with a live monitor for long work</td><td>Static status pages and hand-polled scripts → workflow state read straight from Temporal</td></tr>
+<tr><td>Show it working: screenshots and demos, QA by eye at desktop and phone sizes</td><td>"Done" reported because a helper said so → the milestone review needs a recorded demo and the owner's acceptance</td></tr>
+<tr><td>A change is not done until it is written down (journal, docs)</td><td>Knowledge scattered over many memory files and handoffs → one journal and one AGENTS.md per project</td></tr>
+<tr><td>Signed, notarized builds</td><td>Ad-hoc signed binaries that lose permissions at each rebuild → Developer ID signing in the release task</td></tr>
+<tr><td>Back up before change; walk one measured step at a time</td><td>Big-bang changes across many machines → small releases through one gate</td></tr>
+<tr><td>Privacy by construction</td><td>Personal and project data mixed on shared servers → a self-contained app; a private repository separate from the public face</td></tr>
+<tr><td>Machine names, not addresses, in tooling</td><td>Dependence on one household's machines → nothing in the app or its build road needs them; the estate only hosts the private repository and the build monitor</td></tr>
+</table>
+</section>

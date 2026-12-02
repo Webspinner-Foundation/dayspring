@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dayspring Requirements</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<meta name="description" content="Requirements for Dayspring, a self-contained Tauri 2 + Rust Mac app for a calm, private morning companion. Draft 3, 2 December 2026.">
+<style>
+:root{
+  --bg:#f7f4ee; --card:#fffdf9; --ink:#2b2a27; --soft:#5d5a53; --line:#e4ddd0;
+  --panel:rgba(255,252,246,.93); --dawn:#b8732c; --sage:#4f7a63; --sky:#3f6a8a; --amber:#a86a12; --tint:#f1e8da;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --panel:rgba(30,32,48,.90); --bg:#1b1a18; --card:#24221f; --ink:#ece6da; --soft:#b9b1a3; --line:#3a3630;
+    --dawn:#e0a463; --sage:#86b49a; --sky:#8db3d1; --amber:#e2a54a; --tint:#2d2924;
+  }
+}
+:root[data-theme="dark"]{
+  --panel:rgba(30,32,48,.90); --bg:#1b1a18; --card:#24221f; --ink:#ece6da; --soft:#b9b1a3; --line:#3a3630;
+  --dawn:#e0a463; --sage:#86b49a; --sky:#8db3d1; --amber:#e2a54a; --tint:#2d2924;
+}
+*{box-sizing:border-box}
+html{font-size:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:1.125rem/1.65 "Newsreader",Georgia,serif}
+header{background:linear-gradient(180deg,var(--tint),var(--bg));border-bottom:1px solid var(--line)}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+header .wrap{padding-top:3rem;padding-bottom:2.25rem}
+.kicker{font:600 1rem/1.4 "Inter",system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--dawn)}
+h1{font-size:2.6rem;line-height:1.15;margin:.35rem 0 .6rem;font-weight:600}
+.lede{font-size:1.3rem;color:var(--soft);margin:0}
+.meta{font:1rem/1.5 "Inter",system-ui,sans-serif;color:var(--soft);margin-top:1.1rem}
+nav.toc{font:1.0625rem/1.6 "Inter",system-ui,sans-serif;background:var(--card);border:1px solid var(--line);
+  border-radius:12px;padding:1rem 1.25rem;margin:2rem 0}
+nav.toc ol{margin:.25rem 0 0;padding-left:1.4rem;columns:2;column-gap:2rem}
+nav.toc a{color:var(--sky);text-decoration:none}
+@media (max-width:640px){nav.toc ol{columns:1} h1{font-size:2.1rem}}
+h2{font-size:1.75rem;margin:3rem 0 .75rem;padding-top:.5rem;border-top:1px solid var(--line);font-weight:600}
+h3{font-size:1.3rem;margin:1.75rem 0 .5rem;font-weight:600}
+p,li{max-width:70ch}
+a{color:var(--sky)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1.1rem 1.3rem;margin:1.25rem 0}
+.quote{border-left:4px solid var(--dawn);background:var(--card);padding:1rem 1.25rem;border-radius:0 12px 12px 0;margin:1.25rem 0}
+.quote p{margin:.3rem 0}
+.sample{background:var(--tint);border-radius:12px;padding:1.2rem 1.4rem;margin:1.25rem 0}
+.sample p{margin:.55rem 0}
+.sample .who{font:600 1rem/1.4 "Inter",system-ui,sans-serif;color:var(--sage);letter-spacing:.04em;text-transform:uppercase}
+table{width:100%;border-collapse:collapse;font:1.0625rem/1.5 "Inter",system-ui,sans-serif;margin:1rem 0}
+th,td{text-align:left;vertical-align:top;padding:.6rem .7rem;border-bottom:1px solid var(--line)}
+th{color:var(--soft);font-weight:600}
+.tablewrap{overflow-x:auto}
+code{font:1rem "IBM Plex Mono",Menlo,monospace;background:var(--tint);padding:.05rem .3rem;border-radius:4px}
+.req{font:600 1rem "IBM Plex Mono",Menlo,monospace;color:var(--sage);white-space:nowrap}
+.must{color:var(--amber);font-weight:600}
+ul.reqs{list-style:none;padding-left:0}
+ul.reqs li{padding:.45rem 0;border-bottom:1px dashed var(--line)}
+.pill{display:inline-block;font:600 1rem/1.3 "Inter",system-ui,sans-serif;padding:.1rem .6rem;border-radius:999px;border:1px solid var(--line);background:var(--card)}
+.ok{color:var(--sage)} .watch{color:var(--sky)} .act{color:var(--amber)}
+footer{margin:4rem 0 3rem;color:var(--soft);font:1rem/1.5 "Inter",system-ui,sans-serif}
+
+/* Dayspring background: misty mountain lake at dawn (the app's UI background) */
+body{background:#1d2238}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:#1d2238 url("../assets/background.jpg?v=1") center 40%/cover no-repeat}
+body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(20,22,45,.10) 0%,rgba(20,22,45,.25) 45%,rgba(20,22,45,.55) 100%)}
+header{background:none;border-bottom:0}
+header .wrap{min-height:68vh;display:flex;flex-direction:column;justify-content:flex-end;padding-top:6rem;padding-bottom:3rem}
+header h1,header .lede,header .meta,header .kicker{color:#fbf7f0;text-shadow:0 1px 3px rgba(10,12,30,.75),0 0 24px rgba(10,12,30,.45)}
+header .kicker{color:#f4c98a}
+header h1{font-size:3.4rem}
+header .lede{max-width:30ch}
+@media (min-width:900px){header .wrap{min-height:82vh;align-items:flex-end;text-align:right}}
+main.wrap{background:var(--panel);border-radius:18px;padding:1.5rem 2rem 1rem;margin-bottom:4rem;
+  box-shadow:0 10px 40px rgba(10,12,30,.35);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+main.wrap nav.toc{margin-top:.5rem}
+@media (max-width:640px){header h1{font-size:2.5rem} main.wrap{padding:1rem 1.1rem;border-radius:14px;margin-left:8px;margin-right:8px}}
+footer{color:var(--soft)}
+
+/* Dusk theme (2 Dec): the page takes its colours from the picture, in light and dark mode alike */
+:root,:root[data-theme="light"],:root[data-theme="dark"]{
+  --panel:rgba(22,26,50,.66); --card:rgba(255,255,255,.06); --tint:rgba(255,255,255,.07);
+  --ink:#eee8dc; --soft:#c3bdd0; --line:rgba(255,255,255,.12);
+  --dawn:#f0b86a; --sage:#a9cdb4; --sky:#c9c2f2; --amber:#f0b86a; --bg:#1d2238}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --panel:rgba(22,26,50,.66); --card:rgba(255,255,255,.06); --tint:rgba(255,255,255,.07);
+  --ink:#eee8dc; --soft:#c3bdd0; --line:rgba(255,255,255,.12);
+  --dawn:#f0b86a; --sage:#a9cdb4; --sky:#c9c2f2; --amber:#f0b86a; --bg:#1d2238}}
+main.wrap{-webkit-backdrop-filter:blur(18px) saturate(1.1);backdrop-filter:blur(18px) saturate(1.1);
+  box-shadow:0 10px 50px rgba(8,10,25,.30);border:1px solid rgba(255,255,255,.08)}
+main.wrap strong{font-weight:600;color:#fbf6ec}
+h2{font-weight:500;letter-spacing:.01em;color:#fbf6ec}
+h3{font-weight:500;color:#f3d9b0}
+p,li{line-height:1.8}
+a{color:var(--sky);text-decoration-color:rgba(201,194,242,.4)}
+nav.toc a{color:#ddd6f7}
+.quote{border-left-color:rgba(240,184,106,.7);font-style:normal}
+.pill{background:rgba(255,255,255,.06)}
+code{color:#f3e6cf}
+
+/* webspinner.com brand type (Pablo, 2 Dec 2026) and no overflow on phones */
+h1,h2,h3,h4{font-family:"Newsreader",Georgia,serif;font-weight:500}
+li,td,p{overflow-wrap:anywhere}
+code{overflow-wrap:anywhere}
+.req{text-transform:uppercase}
+sup,sup a{font-size:1rem;line-height:0}
+em,i{font-style:normal;font-weight:500}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="kicker">Dayspring · requirements draft 3</div>
+  <h1>Dayspring</h1>
+  <p class="lede">A quiet companion for the start of the day. It begins with what to be grateful for, carries the day's work in mindfulness, and offers a pause whenever something weighs on you.</p>
+  <div class="meta">2 December 2026 · Self-contained Tauri 2 + Rust Mac app · Apple silicon, macOS 14+ · runs on the owner's Mac</div>
+</div></header>
+
+<main class="wrap">
+
+<nav class="toc" aria-label="Contents"><strong>Contents</strong>
+<ol>
+<li><a href="#purpose">Purpose and principles</a></li>
+<li><a href="#voice">The voice: blessings, not business</a></li>
+<li><a href="#morning">The Dayspring opening: gratitude first</a></li>
+<li><a href="#mindful">Mindful work</a></li>
+<li><a href="#pause">Meditation breaks</a></li>
+<li><a href="#mind">The Dayspring mind: research, language and memory</a></li>
+<li><a href="#email">Part 1: Email and tasks</a></li>
+<li><a href="#bank">Part 2: Bank accounts</a></li>
+<li><a href="#cards">Part 3: Credit cards</a></li>
+<li><a href="#bot">Part 4: The Dayspring Bot</a></li>
+<li><a href="#thirdeye">Part 5: The Third Eye</a></li>
+<li><a href="#control">Feeling in control</a></li>
+<li><a href="#privacy">Privacy and the Mac's boundary</a></li>
+<li><a href="#arch">Architecture on the Mac</a></li>
+<li><a href="#phases">Phases and acceptance</a></li>
+<li><a href="#questions">Recommendations</a></li>
+<li><a href="#sources">Sources</a></li>
+</ol></nav>
+
+<section id="purpose">
+<h2>1. Purpose and principles</h2>
+<div class="quote">
+<p>"I do not want a morning briefing. I want the application to start with what to be grateful for. The communications should be about blessings, not business. When there is work to be done, we do it through mindfulness. We even have meditation breaks to address things that are stressful."</p>
+<p>"It needs to communicate in a soothing voice and calm… a voice that tells me everything is OK, without allowing me to cause problems by procrastinating."</p>
+<p>"This needs to be an accurate and prudent program, but calm and soothing. I am a control freak, so it has to give me a better feeling of control."</p>
+</div>
+<p>Dayspring is the first light of the day. It opens with blessings, not business. Behind that quiet front it still does the careful work: it reads your mail, your bank accounts and your cards overnight, so that nothing is missed. When something needs tending, it invites you into it gently, one thing at a time, with a breath first. When something is stressful, it offers a pause.</p>
+<h3>Principles that govern every requirement</h3>
+<ol>
+<li><strong>Gratitude first.</strong> Every day, and every return to Dayspring, begins with what is good: true, specific blessings, never generic cheer.</li>
+<li><strong>Blessings, not business.</strong> Dayspring speaks in the language of care, peace and provision. Business detail (amounts, account numbers, due dates) appears only when you choose to tend to something, and then plainly and exactly.</li>
+<li><strong>Peace because it is true.</strong> Dayspring says "all is well" only after it has checked. If it could not check something, it says so gently. It never offers comfort it can't back up.</li>
+<li><strong>Mindful, not hurried.</strong> Work is done one thing at a time, begun with a breath and an intention, and closed with a moment of noticing.</li>
+<li><strong>Kind, but nothing slips.</strong> Things that need you are never hidden or forgotten. When something keeps being put off, Dayspring meets it with compassion and a smaller first step, not pressure.</li>
+<li><strong>You stay in control.</strong> Dayspring reads; it never pays, transfers, replies or changes anything. Every statement can be opened to show where it came from.</li>
+<li><strong>Private by construction.</strong> Your data stays on your own Mac, in the app's own encrypted database. No outside AI service ever sees it. No telemetry leaves the Mac.</li>
+</ol>
+<p>Dayspring is a companion for calm and order. It is not therapy or medical care and does not replace your medication, your doctor or the people who care for you.</p>
+</section>
+
+<section id="voice">
+<h2>2. The voice: blessings, not business</h2>
+<h3>How it sounds</h3>
+<ul class="reqs">
+<li><span class="req">V-1</span> <span class="must">Must</span> use a warm local neural voice rendered entirely on the owner's Mac by sherpa-onnx with the Kokoro model<sup><a href="#ref-22">[22]</a><a href="#ref-23">[23]</a></sup>: warm, low-to-middle pitch, unhurried. Basic system voices are never used.</li>
+<li><span class="req">V-2</span> <span class="must">Must</span> speak slowly, with natural pauses and breath between thoughts. No chimes, alarms or pulsing sounds; meditations may have a soft, steady sound bed.</li>
+<li><span class="req">V-3</span> <span class="must">Must</span> sound the same every day, including hard days. Difficult news comes in the same gentle voice as good news.</li>
+<li><span class="req">V-4</span> Every spoken word also appears as text, to read instead of listening.</li>
+</ul>
+<h3>What it says, and how</h3>
+<ul class="reqs">
+<li><span class="req">V-5</span> <span class="must">Must</span> follow the Dayspring language guide (section 6): words of care, peace, provision and stewardship. Business words such as "deadline", "overdue", "balance due", "urgent", "warning", "failed" and "action item" never appear in what Dayspring says; neither do exclamation marks.</li>
+<li><span class="req">V-6</span> <span class="must">Must</span> keep every fact exact. The gentle wording surrounds the facts; it never softens, rounds or changes them. Amounts, dates and names are filled in by code from the database, never written by the model.</li>
+<li><span class="req">V-7</span> Something to do is called <em>something to tend</em>. It is offered with a small first step and how long it takes: "There is a letter from the county to tend. Opening it takes about five minutes."</li>
+<li><span class="req">V-8</span> Reassurance must be specific and true: "Everything in your care was looked after overnight." It always links to how Dayspring knows.</li>
+<li><span class="req">V-9</span> Each time ends with peace: what has been looked after, and when Dayspring will look again.</li>
+</ul>
+<div class="sample">
+<div class="who">Sample opening (made-up data)</div>
+<p>Good morning. It's Wednesday, the third of December, and the sun rose at 7:31.</p>
+<p>Here are three blessings from yesterday. Your sister wrote to say the surgery went well and she is home. The young man you helped with his résumé wrote to thank you; he got the interview. And you finished the insurance form you had been carrying for a week.</p>
+<p>A verse for today: "This is the day that the Lord has made. We will rejoice and be glad in it." Psalm 118:24.</p>
+<p>Is there something you are grateful for this morning? You can say it, or write it, or simply hold it for a moment.</p>
+<p>Everything in your care was looked after overnight. There are two things to tend today, and there is time for both. Whenever you are ready, we can take them one at a time.</p>
+</div>
+</section>
+
+<section id="morning">
+<h2>3. The Dayspring opening: gratitude first</h2>
+<ul class="reqs">
+<li><span class="req">G-1</span> <span class="must">Must</span> begin every day, and every return to the app, with gratitude: the day and the light (date, sunrise), then three blessings.</li>
+<li><span class="req">G-2</span> <span class="must">Must</span> draw blessings from what is true in your own life: kind messages and thanks in your mail, good news from family and friends, things you finished, help you gave, provision that arrived as expected, and entries in your gratitude journal. Each blessing can be opened to see its source.</li>
+<li><span class="req">G-3</span> Offer one short reading from sources you choose. The Psalms (World English Bible, public domain)<sup><a href="#ref-29">[29]</a></sup> are the default; other public-domain contemplative writing can be added.</li>
+<li><span class="req">G-4</span> Invite you to name one blessing yourself, spoken or typed, and keep it in your private gratitude journal. This is the "Three Good Things" practice studied by Seligman and colleagues (2005)<sup><a href="#ref-2">[2]</a></sup>.</li>
+<li><span class="req">G-5</span> Only then offer one sentence about the day ("Everything in your care was looked after. There are two things to tend today."). Nothing more appears until you choose <em>Begin</em>.</li>
+<li><span class="req">G-6</span> If Dayspring could not look at something overnight, the opening says so in one gentle sentence and when it will try again.</li>
+<li><span class="req">G-7</span> Ready by the time you set (default 6:00), on the owner's Mac, announced by one quiet notification. The page uses the dawn-lake picture as its background.</li>
+</ul>
+</section>
+
+<section id="mindful">
+<h2>4. Mindful work</h2>
+<ul class="reqs">
+<li><span class="req">W-1</span> <span class="must">Must</span> present things to tend one at a time. Only the current one is on the screen, with its small first step, its time estimate and its source.</li>
+<li><span class="req">W-2</span> Each begins with three slow breaths and an intention you can accept or change: "When I finish my tea, I will open the county letter." (Implementation intentions; Gollwitzer and Sheeran, 2006<sup><a href="#ref-12">[12]</a></sup>.)</li>
+<li><span class="req">W-3</span> Each ends with a moment of noticing ("That is done. Notice how it feels to have it finished.") and is added to the next day's blessings.</li>
+<li><span class="req">W-4</span> <span class="must">Must</span> keep the order true: what matters soonest comes first. Gentle words never hide when something is due; you can always open its exact date.</li>
+<li><span class="req">W-5</span> Something can be <em>Done</em>, or <em>Set for another day</em> with a specific date. It cannot simply be dismissed.</li>
+<li><span class="req">W-6</span> When something has been set aside twice, Dayspring treats it as a sign it feels heavy, not as a failure. Research describes putting things off as a way of easing a difficult feeling (Sirois and Pychyl, 2013<sup><a href="#ref-10">[10]</a></sup>). So Dayspring offers a meditation break about that one thing, then a two-minute first step.</li>
+<li><span class="req">W-7</span> As a date draws near, the thing moves earlier in the order; it never becomes louder. First mentioned 7 days ahead, every day from 3 days ahead, first in line the day before (each adjustable).</li>
+</ul>
+</section>
+
+<section id="pause">
+<h2>5. Meditation breaks</h2>
+<ul class="reqs">
+<li><span class="req">Q-1</span> <span class="must">Must</span> offer a <em>Pause</em> button on every screen. One touch begins a guided break.</li>
+<li><span class="req">Q-2</span> Offer a break on its own (never forced) before something you have marked as stressful, when something worth a look appears in your accounts, after something has been set aside twice, and at midday.</li>
+<li><span class="req">Q-3</span> Practices, each 1, 3, 5 or 10 minutes, voice-guided:
+<ul>
+<li><strong>Cyclic sighing</strong>: a double inhale and a long exhale. In a one-month randomized trial, five minutes a day improved mood and lowered breathing rate more than mindfulness meditation (Balban et al., 2023<sup><a href="#ref-9">[9]</a></sup>).</li>
+<li><strong>Body scan</strong> and <strong>breath awareness</strong>, from Mindfulness-Based Stress Reduction (Kabat-Zinn<sup><a href="#ref-6">[6]</a></sup>; Hofmann et al., 2010<sup><a href="#ref-7">[7]</a></sup>; Goyal et al., 2014<sup><a href="#ref-8">[8]</a></sup>).</li>
+<li><strong>RAIN</strong> (Recognize, Allow, Investigate, Nurture) for a feeling that won't let go.</li>
+<li><strong>Noting thoughts</strong>: hearing anxious thoughts as thoughts passing through, not as orders. This helps when worried voices crowd in.</li>
+<li><strong>Gratitude contemplation</strong>, <strong>loving-kindness</strong>, and <strong>prayer with scripture</strong> (lectio divina, using the Psalms).</li>
+</ul></li>
+<li><span class="req">Q-4</span> During a break the screen shows only the picture, the words being spoken, and a slow breathing light below the picture. Controls sit in a bar beneath it, never over it.</li>
+<li><span class="req">Q-5</span> Afterwards, one gentle check-in: calmer, about the same, or still heavy. "Still heavy" offers another practice, or a reminder that it is fine to call someone you trust.</li>
+<li><span class="req">Q-6</span> <span class="must">Must</span> recognise words of crisis in anything you type or say, and then calmly show the 988 Suicide and Crisis Lifeline (call or text 988) and your own chosen contacts. Dayspring never tries to counsel a crisis itself.</li>
+</ul>
+</section>
+
+<section id="mind">
+<h2>6. The Dayspring mind: research, language and memory</h2>
+<p>For Dayspring to speak this way reliably, it needs its own small body of knowledge: what helps, how to say it, and what is good in your life. This is built by research first, then held in local models with retrieval (RAG), never in a cloud service.</p>
+<h3>Evidence library (deep research)</h3>
+<ul class="reqs">
+<li><span class="req">D-1</span> <span class="must">Must</span> build an evidence library before writing any practice. Each record holds the claim, the strength of the evidence, the source and its licence. It covers at least:
+<ul>
+<li>Gratitude: Emmons and McCullough (2003)<sup><a href="#ref-1">[1]</a></sup>, Seligman et al. (2005)<sup><a href="#ref-2">[2]</a></sup>, the meta-analyses of Cheavens and Cregg (2020)<sup><a href="#ref-3">[3]</a></sup> and Diniz et al. (2023)<sup><a href="#ref-4">[4]</a></sup>.</li>
+<li>Mindfulness: MBSR (Kabat-Zinn<sup><a href="#ref-6">[6]</a></sup>), Hofmann et al. (2010)<sup><a href="#ref-7">[7]</a></sup>, Goyal et al. (2014, JAMA Internal Medicine)<sup><a href="#ref-8">[8]</a></sup>.</li>
+<li>Breathing: Balban et al. (2023, Cell Reports Medicine)<sup><a href="#ref-9">[9]</a></sup>.</li>
+<li>Putting things off and self-compassion: Sirois and Pychyl (2013)<sup><a href="#ref-10">[10]</a></sup>, Sirois (2014)<sup><a href="#ref-11">[11]</a></sup>, Neff<sup><a href="#ref-5">[5]</a></sup>.</li>
+<li>Intentions: Gollwitzer and Sheeran (2006)<sup><a href="#ref-12">[12]</a></sup>.</li>
+</ul></li>
+<li><span class="req">D-2</span> Record limits plainly: effects are often modest, and many studies are small. Dayspring's claims follow the evidence and never overstate it.</li>
+<li><span class="req">D-3</span> Write Dayspring's own practice scripts from that evidence. Never copy copyrighted apps or books. Readings come only from public-domain or openly licensed texts, such as the World English Bible<sup><a href="#ref-29">[29]</a></sup> and older translations of contemplative classics.</li>
+</ul>
+<h3>Language guide</h3>
+<ul class="reqs">
+<li><span class="req">D-4</span> A written language guide: the words Dayspring uses (tend, care, provision, look after, at rest, in order) and the words it never uses, with a replacement for each, such as "deadline" becoming "the day it is due". It also gives sentence patterns for good news, gentle news and a failed check.</li>
+<li><span class="req">D-5</span> <span class="must">Must</span> check every sentence before it is spoken or shown, using deterministic rules rather than a model: no forbidden words, no exclamation marks, and every number and date must match the database. A sentence that fails is replaced by a plain, approved template.</li>
+</ul>
+<h3>Model and retrieval</h3>
+<ul class="reqs">
+<li><span class="req">D-6</span> Embeddings from Qwen3-Embedding 0.6B (Apache-2.0)<sup><a href="#ref-21">[21]</a></sup> run locally through llama.cpp<sup><a href="#ref-18">[18]</a></sup> and stored with pgvector<sup><a href="#ref-26">[26]</a></sup> in Dayspring's embedded Postgres<sup><a href="#ref-25">[25]</a></sup> on the owner's Mac.</li>
+<li><span class="req">D-7</span> Two separate collections: the <em>library</em> (evidence, practices, readings, language guide; no personal data) and your <em>journal</em> (your gratitudes, check-ins and what you found helpful; private, encrypted).</li>
+<li><span class="req">D-8</span> Wording comes from Qwen3 4B Instruct<sup><a href="#ref-19">[19]</a></sup>, a local open-weight model run by llama.cpp<sup><a href="#ref-18">[18]</a></sup> on the Mac's GPU through Metal. On 8 GB Macs the app uses Qwen3 1.7B<sup><a href="#ref-20">[20]</a></sup>. It retrieves from both collections and writes only the gentle sentences around facts that code has already filled in.</li>
+<li><span class="req">D-9</span> Fine-tuning is considered only if testing shows that retrieval plus the language guide is not enough. Then a small LoRA adapter is trained on examples you have approved, and the result is tested again.</li>
+<li><span class="req">D-10</span> A test set of at least 100 situations (good days, hard news, a failed check, something set aside three times, a stressful letter) is run before every change. It passes only with exact facts, zero forbidden words, and your own ratings of how it feels.</li>
+<li><span class="req">D-11</span> Dayspring learns from you: blessings and practices you mark as meaningful are retrieved more often, and those you skip, less.</li>
+</ul>
+</section>
+
+<section id="email">
+<h2>7. Part 1: Email and tasks</h2>
+<h3>Reading email</h3>
+<ul class="reqs">
+<li><span class="req">E-1</span> <span class="must">Must</span> read new mail since the last run from each personal mailbox you list through the Dayspring Bot (Part 4): it opens the mailbox in its own in-app WebKit window, whose cookie store belongs only to that mailbox<sup><a href="#ref-27">[27]</a></sup>, signed in as you, and reads messages the way you do. No email API. It never sends, deletes, archives, labels or replies; opening a message may mark it read in the mailbox, exactly as when you read it, and the Bot restores the unread mark on anything you had not opened yourself.</li>
+<li><span class="req">E-2</span> <span class="must">Must</span> sort each message into: <em>needs action</em>, <em>has a deadline</em>, <em>financial event</em> (feeds Parts 2 and 3), <em>information only</em>, or <em>ignore</em> (newsletters, promotions).</li>
+<li><span class="req">E-3</span> <span class="must">Must</span> do this sorting with deterministic rules first (known senders, subjects and formats from banks, card issuers, utilities, pharmacies and government), then a local open-weight model running on the owner's Mac (Qwen3<sup><a href="#ref-19">[19]</a></sup>) only for what the rules don't cover. No message content goes to any cloud AI.</li>
+<li><span class="req">E-4</span> For each action it finds, record: what, from whom, the due date (stated or inferred, labelled as inferred), a suggested small next step, and a link back to the original message.</li>
+<li><span class="req">E-5</span> A list of sender rules you can edit ("always action", "always ignore") so Dayspring learns your mail from your choices, not from guesses.</li>
+<li><span class="req">E-6</span> Anything that looks like phishing or a scam (a "bank" email from an unknown domain, an urgent payment demand) is reported calmly as "probably not genuine, don't click; here is why", and never turned into a task.</li>
+</ul>
+<h3>Tasks and calendar</h3>
+<ul class="reqs">
+<li><span class="req">E-7</span> <span class="must">Must</span> keep its own task calendar in the embedded Postgres database<sup><a href="#ref-25">[25]</a></sup>: tasks from email, payment due dates from Parts 2 and 3, and tasks you add yourself.</li>
+<li><span class="req">E-8</span> <span class="must">Must</span> write a private iCalendar (.ics) file to a folder you choose so the task and due-date calendar appears in Apple Calendar on the same Mac<sup><a href="#ref-32">[32]</a></sup>. No calendar server and no network feed.</li>
+<li><span class="req">E-9</span> Recurring obligations (rent, insurance, taxes, subscriptions) can be entered once and repeat.</li>
+<li><span class="req">E-10</span> Each task shows its history: when it was found, each time it was moved, and when it was done.</li>
+</ul>
+</section>
+
+<section id="bank">
+<h2>8. Part 2: Bank accounts</h2>
+<ul class="reqs">
+<li><span class="req">B-1</span> <span class="must">Must</span> read, every night, the balances and new transactions for each bank account you register, through the Dayspring Bot on the bank's own website, read-only. Dayspring can never move money.</li>
+<li><span class="req">B-2</span> <span class="must">Must not</span> store your bank passwords in the database or settings. Passwords live in the owner's macOS Keychain behind Touch ID<sup><a href="#ref-28">[28]</a></sup>, are fetched only at the moment of sign-in, held in memory only, never shown and never logged. The Bot uses the sign-in you made once in its own WebKit window for that bank. Where a website offers a statement download (QFX/OFX/CSV), the Bot downloads it the way you would and Dayspring reads it with its built-in statement reader.</li>
+<li><span class="req">B-3</span> Classify each overnight transaction as <em>expected</em> (it matches a known recurring payment, deposit or a task), <em>new but ordinary</em>, or <em>worth a look</em> (new merchant above a threshold you set, a duplicate charge, a foreign or card-not-present charge, a fee, an overdraft risk, an unusually large amount).</li>
+<li><span class="req">B-4</span> Show projected low points: if known upcoming bills would take an account below a cushion you set before the next deposit, say so a few days ahead, with the step ("move $X from savings by Friday").</li>
+<li><span class="req">B-5</span> Cross-check bank activity against email: a "your payment was received" email should match a transaction, and a mismatch becomes a calm "worth a look" item.</li>
+<li><span class="req">B-6</span> <span class="must">Must</span> report coverage: which accounts were checked, when, and which could not be reached. "All well" is only said when every account was checked successfully.</li>
+<li><span class="req">B-7</span> Keep a running history so you can open any account and see the last 90 days, with each item's classification and the reason for it.</li>
+</ul>
+</section>
+
+<section id="cards">
+<h2>9. Part 3: Credit cards</h2>
+<p>This is the most involved part. It brings three sources together: the card feed, the issuer's emails and your bank's payment records.</p>
+<h3>Inventory</h3>
+<ul class="reqs">
+<li><span class="req">C-1</span> <span class="must">Must</span> keep an inventory of every card: issuer, card name, last four digits only, credit limit, statement closing day, payment due day, and autopay setting. Full card numbers and security codes are never stored.</li>
+<li><span class="req">C-2</span> Help build the inventory from your email history: Dayspring proposes "cards I found mentioned in your mail" and you confirm each one. It also flags cards mentioned recently that aren't in the inventory yet.</li>
+</ul>
+<h3>Every morning</h3>
+<ul class="reqs">
+<li><span class="req">C-3</span> <span class="must">Must</span> check the current balance, statement balance, minimum due, due date and available credit for every card, through the Dayspring Bot on each issuer's website, read-only, with the issuer's emails as a second source.</li>
+<li><span class="req">C-4</span> Report new charges since yesterday with the same expected / ordinary / worth-a-look classification as bank transactions, plus card-specific checks: annual fees, interest charges, late fees, limit changes and utilization above a level you set (default 30%).</li>
+<li><span class="req">C-5</span> Track promotional rates and their end dates, taken from statements and emails, and give a calm notice 60 and 30 days before a 0% period ends.</li>
+</ul>
+<h3>Autopay, verified</h3>
+<p>Card feeds rarely say whether autopay is on. Dayspring must therefore show <em>how</em> it knows, never just assume.</p>
+<div class="tablewrap"><table>
+<tr><th>Autopay status shown</th><th>What it means</th></tr>
+<tr><td><span class="pill ok">Confirmed</span></td><td>The issuer's email confirmed a scheduled autopayment for this statement, or the payment for this statement has posted. The date and source are shown.</td></tr>
+<tr><td><span class="pill watch">Expected</span></td><td>Autopay is recorded as on and last month's autopayment posted, but this month's has not been confirmed yet. Normal until 3 days before the due date.</td></tr>
+<tr><td><span class="pill act">Please verify</span></td><td>No confirmation 3 days before the due date, an "autopay turned off" or "payment failed" email, or a posted payment smaller than the setting (for example, minimum instead of full balance). It comes with the step: "Sign in to the issuer and check autopay; about 3 minutes."</td></tr>
+</table></div>
+<ul class="reqs">
+<li><span class="req">C-6</span> <span class="must">Must</span> state what autopay will do in plain words: "On the 12th, autopay will pay the full statement balance of $1,284.50 from checking ending 0921." It also checks that the paying account has enough to cover it (from Part 2).</li>
+<li><span class="req">C-7</span> After the due date, <span class="must">must</span> confirm the payment posted on the card and left the bank account, and close the loop: "Paid in full on the 12th. Nothing more to do."</li>
+<li><span class="req">C-8</span> Cards without autopay get a payment task automatically, 7 days before the due date, with the amount and the step.</li>
+</ul>
+</section>
+
+<section id="bot">
+<h2>10. Part 4: The Dayspring Bot</h2>
+<div class="quote"><p>"When there is no API, I want a Dayspring Bot to use the third-party organization's UI the same way I do."</p><p>"In fact, lets do all of the work interfacing with third-party organizations through the Bot. No APIs."</p></div>
+<p>Every exchange with an outside organization (your mailbox, your banks, your card companies) goes through the Bot. Dayspring uses no APIs and no third-party services. The Bot opens each website in the system WebKit that ships with macOS, through Tauri's multiwebview windows. Each institution gets its own separate cookie store, so one sign-in cannot see another. It reads pages the way you would: it signs in only when asked, opens the page that matters, and reads what is there.</p>
+<h3>How it works</h3>
+<ul class="reqs">
+<li><span class="req">R-1</span> <span class="must">Must</span> drive the system WebKit that comes with macOS through Tauri's multiwebview windows; no separate Firefox, Chrome or geckodriver is installed or required. Each institution uses its own WKWebsiteDataStore created with <code>WKWebsiteDataStore(forIdentifier:)</code><sup><a href="#ref-27">[27]</a></sup>, which Tauri exposes through <code>data_store_identifier</code> on macOS 14 or later<sup><a href="#ref-14">[14]</a></sup>.</li>
+<li><span class="req">R-2</span> <span class="must">Must</span> keep one cookie store per institution so a sign-in is remembered separately, inside the app's own macOS data, protected by FileVault<sup><a href="#ref-30">[30]</a></sup>. No shared browser and no third-party automation cloud.</li>
+<li><span class="req">R-3</span> <span class="must">Must</span> take each site's password from the owner's macOS Keychain<sup><a href="#ref-28">[28]</a></sup>, unlocked with Touch ID, and fetch it only at the moment it is typed into the site's sign-in form. Dayspring never writes the password to disk, logs, page evidence or the briefing. An optional import or link from a self-hosted password manager may be offered later; it is not required.</li>
+<li><span class="req">R-3a</span> <span class="must">Must</span> hold a password only in memory, only for the moment it is used, then erase it. It is never shown and never logged.</li>
+<li><span class="req">R-3b</span> The Bot keeps each site's "remember this device" sign-in in that site's own WebKit cookie store, so it needs the password only when the site asks again. When a site asks for a code sent to your phone or a passkey, Dayspring mentions it gently: "Your bank would like a code from your phone this morning. It takes about a minute."</li>
+<li><span class="req">R-3c</span> Removing a saved sign-in from the Keychain deletes the Bot's ability to sign in for that site at once.</li>
+<li><span class="req">R-4</span> Each site is described by a <em>recipe</em>, which is data, not code: which pages to open, which words to wait for, and where the balance, due date and charges appear on the page. A new institution is added by writing a recipe.</li>
+<li><span class="req">R-5</span> Visit each site once a night at an ordinary human pace, with a pause between pages, and never more often than you would yourself.</li>
+</ul>
+<h3>Read-only, enforced</h3>
+<ul class="reqs">
+<li><span class="req">R-6</span> <span class="must">Must</span> only open pages on the recipe's list of allowed addresses for that site. Any other address stops the run.</li>
+<li><span class="req">R-7</span> <span class="must">Must</span> refuse to click, type into or submit anything except the sign-in form and the recipe's listed navigation links. A built-in block stops any control whose wording or address mentions pay, transfer, send, move, schedule, add payee, change, update, close or similar, whatever the recipe says.</li>
+<li><span class="req">R-8</span> Every run saves the page text and a picture of each page it read, encrypted, so any number Dayspring mentions can be opened to show exactly where it came from.</li>
+</ul>
+<h3>When a website changes</h3>
+<ul class="reqs">
+<li><span class="req">R-9</span> If a page no longer matches its recipe, the Bot stops, reads nothing it is unsure of, and Dayspring says gently that this source is resting on emails for now. It never guesses a number.</li>
+<li><span class="req">R-10</span> A local open-weight model on the owner's Mac (Qwen3 via llama.cpp)<sup><a href="#ref-18">[18]</a><a href="#ref-19">[19]</a></sup> may suggest a corrected recipe from the saved page. It is tested on that saved page before it replaces the old one, and the change is recorded.</li>
+</ul>
+<p>Some institutions' terms of use discourage automated access, and a few sites may refuse a browser under automation. The Bot is designed to limit that risk: it signs in as you, visits once a day, only reads, and never tries to disguise itself. If a site refuses, that institution stays on emails and statement files.</p>
+</section>
+
+<section id="thirdeye">
+<h2>11. Part 5: The Third Eye</h2>
+<div class="quote"><p>"I want Dayspring to have wisdom beyond human capabilities. So one of the architecture elements needs to be 'The Third Eye' and it can fetch web content and read web pages as needed to be informed and save the patron from having to do so."</p></div>
+<p>The Third Eye is Dayspring's reader of the wider public web. Where the Bot looks only at your own accounts, the Third Eye reads public pages — never signed in — and brings back only what serves you, with its sources.</p>
+<h3>What it watches</h3>
+<ul>
+<li><strong>Things that touch your accounts:</strong> your bank's and card companies' public notices (service changes, new fees, outages), and fraud and scam warnings from consumer-protection agencies that name them.</li>
+<li><strong>Things that touch your day:</strong> sunrise, weather and air quality for your town; holidays and closures that move due dates.</li>
+<li><strong>Things that touch what you are tending:</strong> when there is a letter from the county, the county's own public page on that subject; when a form is due, the official instructions for it.</li>
+<li><strong>Things that nourish:</strong> new public-domain readings and evidence for the library, which are added only after the checks in the requirements (D-1 to D-3).</li>
+<li><strong>Anything you ask:</strong> "Find out what this letter means." It reads the official sources and returns a short, plain answer with links.</li>
+</ul>
+<h3>How it reads</h3>
+<ul class="reqs">
+<li><span class="req">TE-1</span> <span class="must">Must</span> use its own WebKit windows with a separate, empty cookie store cleared after every visit. It never signs in, never fills in a form, and never carries a cookie from your accounts<sup><a href="#ref-27">[27]</a></sup>.</li>
+<li><span class="req">TE-2</span> <span class="must">Must</span> send only general search words built by code, such as "your bank service notice"; the checker blocks any search words that contain your name, address, account details, email contents or other personal data.</li>
+<li><span class="req">TE-3</span> <span class="must">Must</span> trust official and primary sources first: government agencies, the institution's own pages, standards bodies, peer-reviewed journals. Each source carries a trust level in its recipe; lower-trust pages may corroborate a finding but never stand alone.</li>
+<li><span class="req">TE-4</span> Watches: your bank's and card companies' public notices, fraud and scam warnings from consumer-protection agencies, sunrise/weather/air quality, holidays and closures that move due dates, official instructions for letters or forms you are tending, and new public-domain readings/evidence for the library.</li>
+<li><span class="req">TE-5</span> <span class="must">Must</span> save every finding with its link, the date it was read, and a saved copy of the page, so you can open the source.</li>
+<li><span class="req">TE-6</span> The local Mind<sup><a href="#ref-19">[19]</a></sup> summarises the page; ZEN Engine decision tables<sup><a href="#ref-16">[16]</a><a href="#ref-17">[17]</a></sup> decide relevance: source trusted, date recent, finding matters to something in your Store. Facts are filled in by code and never invented by the model.</li>
+<li><span class="req">TE-7</span> Polite reading: follows robots.txt, reads at a human pace, keeps what it fetches in the Store so it does not read the same page twice.</li>
+</ul>
+<h3>How it speaks</h3>
+<p>Findings arrive in Dayspring's own voice, as blessings or as something to tend, never as news alerts. "Your bank has posted that its website will be resting on Sunday morning. Nothing is needed from you." Every finding can be opened to show the page it came from. The Third Eye never claims more than its sources say.</p>
+<p>About "wisdom beyond human": what the Third Eye adds is breadth and patience. It reads more, more often, and remembers what it read. It does not claim to know more than its sources. Its value is that it reads everything you would want read, checks it, and tells you only what serves you.</p>
+</section>
+
+<section id="control">
+<h2>12. Feeling in control</h2>
+<ul class="reqs">
+<li><span class="req">K-1</span> <span class="must">Must</span> let you open every statement Dayspring makes ("Why do you say that?") to see the source: the email, the transaction or the rule that fired.</li>
+<li><span class="req">K-2</span> Show "last checked" times for every account and mailbox on every page.</li>
+<li><span class="req">K-3</span> A single "Everything" view: all accounts, all cards and all open tasks on one screen, with today's status for each.</li>
+<li><span class="req">K-4</span> You decide every rule: thresholds, cushions, reminder timing and sender rules are settings you can see and change, not hidden behaviour.</li>
+<li><span class="req">K-5</span> "Check now" button: run any check on demand and show the result in the same calm format.</li>
+<li><span class="req">K-6</span> A daily record (journal) of what Dayspring checked and found, kept for at least two years, so you can always look back.</li>
+</ul>
+</section>
+
+<section id="privacy">
+<h2>13. Privacy and the Mac's boundary</h2>
+<div class="quote"><p>"Keep in mind that this will be shared with the world, so none of it should be dependent upon this estate."</p></div>
+<ul class="reqs">
+<li><span class="req">P-1</span> <span class="must">Must</span> run entirely on the owner's Mac as a self-contained Tauri 2 app<sup><a href="#ref-13">[13]</a></sup>. Its data lives in <code>~/Library/Application Support/Dayspring</code>, in PostgreSQL embedded in the app by <code>postgresql_embedded</code><sup><a href="#ref-25">[25]</a></sup> with pgvector<sup><a href="#ref-26">[26]</a></sup>, listening only on a Unix socket in that folder. Nothing is open to the network.</li>
+<li><span class="req">P-2</span> <span class="must">Must</span> have no dependence on any server, hosted service or other computer: not the developer's machines, not a shared database, not an outside AI. Everything Dayspring needs is inside the app on your Mac.</li>
+<li><span class="req">P-3</span> <span class="must">Must not</span> send personal data to any cloud AI (Anthropic, OpenAI, DeepSeek, Apple Intelligence or others). Only local open-weight models running inside the app may read it.</li>
+<li><span class="req">P-4</span> Sensitive fields (account numbers beyond last four, statements, email bodies) are encrypted at rest with XChaCha20-Poly1305<sup><a href="#ref-31">[31]</a></sup>, with the key held in the Keychain<sup><a href="#ref-28">[28]</a></sup>. The app checks that FileVault is on<sup><a href="#ref-30">[30]</a></sup>. Dayspring holds no API tokens; the Bot's saved sign-ins live in its separate WebKit data stores.</li>
+<li><span class="req">P-4a</span> Passwords live in the owner's macOS Keychain behind Touch ID<sup><a href="#ref-28">[28]</a></sup>. They are fetched at the moment of sign-in, held in memory only, never shown, and never logged. An optional link to a self-hosted password manager may be offered later.</li>
+<li><span class="req">P-5</span> The only network traffic is the Bot visiting your own institution websites, the Third Eye reading public pages with general search words that contain no personal data, the one-time model download checked against published SHA-256 fingerprints, and signed updates through the Tauri updater<sup><a href="#ref-15">[15]</a></sup>. No ports are opened; no Dayspring server exists.</li>
+<li><span class="req">P-6</span> Backups are encrypted with a key only you hold and are stored on a disk or service you choose, such as an external drive. No outside backup service is used.</li>
+<li><span class="req">P-7</span> When Claude or another AI helps build Dayspring, it works with made-up test data only. Real data is loaded by you.</li>
+<li><span class="req">P-8</span> <span class="must">Must</span> be released under Apache-2.0 in a public repository, so anyone can use, study and improve it; no part may require an estate service.</li>
+<li><span class="req">P-9</span> Updates are signed with the developer's Developer ID, notarized by Apple<sup><a href="#ref-13">[13]</a></sup>, and delivered only through the Tauri updater<sup><a href="#ref-15">[15]</a></sup>. There is no telemetry.</li>
+</ul>
+</section>
+
+<section id="arch">
+<h2>14. Architecture on the Mac</h2>
+<p>Dayspring is one signed Tauri 2 bundle. Everything it needs ships in the app or is downloaded once at install, including its models. The only things outside the Mac are the websites it reads.</p>
+<div class="tablewrap"><table>
+<tr><th>Part</th><th>Choice</th><th>Notes</th></tr>
+<tr><td>App shell</td><td>Tauri 2 + Rust<sup><a href="#ref-13">[13]</a></sup></td><td>System WebKit view for the UI; signed Developer ID and notarized by Apple</td></tr>
+<tr><td>Language model runtime</td><td>llama.cpp (MIT)<sup><a href="#ref-18">[18]</a></sup></td><td>Runs in the app on Metal by default</td></tr>
+<tr><td>Language model</td><td>Qwen3 4B Instruct, 4-bit GGUF<sup><a href="#ref-19">[19]</a></sup>; Qwen3 1.7B on 8 GB Macs<sup><a href="#ref-20">[20]</a></sup></td><td>Writes only the gentle wording; never facts</td></tr>
+<tr><td>Embeddings (RAG)</td><td>Qwen3-Embedding 0.6B GGUF<sup><a href="#ref-21">[21]</a></sup>, same llama.cpp runtime</td><td>One runtime for both models</td></tr>
+<tr><td>Voice out</td><td>sherpa-onnx<sup><a href="#ref-22">[22]</a></sup> with Kokoro-82M<sup><a href="#ref-23">[23]</a></sup></td><td>Fully offline; no basic system voices</td></tr>
+<tr><td>Voice in</td><td>sherpa-onnx with Whisper<sup><a href="#ref-24">[24]</a></sup></td><td>Hears spoken blessings on the Mac itself</td></tr>
+<tr><td>Store</td><td>postgresql_embedded<sup><a href="#ref-25">[25]</a></sup> + pgvector<sup><a href="#ref-26">[26]</a></sup></td><td>Unix socket only in the app's folder; no network listener</td></tr>
+<tr><td>Encryption</td><td>RustCrypto XChaCha20-Poly1305<sup><a href="#ref-31">[31]</a></sup>; Keychain via <code>security-framework</code><sup><a href="#ref-33">[33]</a></sup></td><td>Key held only in the Keychain; FileVault checked<sup><a href="#ref-30">[30]</a></sup></td></tr>
+<tr><td>Bot browser</td><td>System WebKit through Tauri multiwebview<sup><a href="#ref-14">[14]</a></sup></td><td>Separate cookie store per institution; recipes; address allowlist; read-only guard</td></tr>
+<tr><td>The Third Eye</td><td>System WebKit, separate cleared store<sup><a href="#ref-27">[27]</a></sup></td><td>Never signed in; sources cited; findings saved</td></tr>
+<tr><td>Rules engine</td><td>ZEN Engine (MIT)<sup><a href="#ref-16">[16]</a><a href="#ref-17">[17]</a></sup></td><td>Every decision as JDM JSON tables; readable in the open editor</td></tr>
+<tr><td>Calendar</td><td>iCalendar (.ics) file written by the core</td><td>Apple Calendar subscribes on the same Mac<sup><a href="#ref-32">[32]</a></sup>; no server</td></tr>
+<tr><td>Statements</td><td>Built-in OFX/QFX/CSV reader</td><td>Reads downloaded statement files; no external service</td></tr>
+<tr><td>Updates</td><td>Tauri updater plugin<sup><a href="#ref-15">[15]</a></sup></td><td>Only accepts signed-update packages</td></tr>
+</table></div>
+</section>
+
+<section id="phases">
+<h2>15. Phases and acceptance</h2>
+<p>One part at a time, each tested on made-up data before your real accounts are connected.</p>
+<div class="tablewrap"><table>
+<tr><th>Phase</th><th>Delivers</th><th>Accepted when</th></tr>
+<tr><td>0. Foundation &amp; proof</td><td>Public repo, Tauri 2 shell, embedded Postgres + pgvector, llama.cpp with Qwen3 producing a checked opening, Kokoro speaking it, Keychain/FileVault checks, signed/notarized build; one Bot recipe reading a test website in its own cookie store; Third Eye watching one bank notice and one official scam-warning feed</td><td>The app launches on both an 8 GB and a 16 GB Mac; sample opening is spoken by Kokoro; the embedded database accepts only a Unix socket; the Bot stays inside its recipe and read-only guard; the Third Eye search-words checker blocks personal data in search words; the Third Eye records a finding with its source; and the signed, notarized build updates only from a signed package.</td></tr>
+<tr><td>1. Email and tasks</td><td>Bot recipes for every personal mailbox; deterministic mail sorting; action extraction; a task calendar with recurring tasks; an iCalendar (.ics) file in Apple Calendar; calm phishing notices.</td><td>On made-up mailboxes, every message is sorted and every action is recorded; a known scam is never turned into a task; the .ics file appears in Apple Calendar; no message content leaves the Mac.</td></tr>
+<tr><td>2. Bank accounts</td><td>Read-only recipes for each registered bank; nightly balance and transaction reads; classification into expected, ordinary and worth-a-look; low-cushion projection; email cross-check; coverage report.</td><td>On made-up bank sites, all accounts are checked and classified; a duplicate charge and a low-cushion warning are raised; a failed sign-in reports "not checked" and never "all well"; Keychain use leaves no password in logs or evidence.</td></tr>
+<tr><td>3. Credit cards</td><td>Card inventory; daily card status; charge classification with utilization, fee and rate-expiry checks; autopay status in confirmed / expected / please verify; payment-posted loop closure; tasks for cards without autopay.</td><td>On made-up issuer sites, the inventory matches; autopay states are shown with their evidence; a failed autopay raises "please verify" in plain words; no full card numbers or security codes are stored.</td></tr>
+<tr><td>4. Steady companion</td><td>All morning parts in one production build; the Third Eye fully watching with the personal-data search blocker; evidence library and language guide loaded; gratitude journal and meditation breaks connected; encrypted backups; migration to the owner's Mac.</td><td>A full dress rehearsal on made-up data passes the 100-situation test set with exact facts and no forbidden words; the owner's real accounts are connected only after milestone review approves it; backup and restore works on a second Mac.</td></tr>
+</table></div>
+<p>Each phase closes through <code>governance/milestone-review.json</code>. No phase passes on a demo; it passes only on the acceptance checks above.</p>
+</section>
+
+<section id="recommendations">
+<h2>18. Recommendations</h2>
+<ol class="recs">
+<li>Build the evidence library and language guide first; no wording model may be used before requirements D-1 through D-5 pass.</li>
+<li>Keep every decision in ZEN Engine tables or plain Rust procedures; the local model writes only the gentle wording around facts that code has already filled in.</li>
+<li>Freeze the Bot's read-only guard and per-institution cookie stores in Phase 0, and never relax them for later features.</li>
+<li>Develop and test with made-up data only until the owner's real accounts are connected after milestone review.</li>
+<li>Test on both 8 GB and 16 GB Apple silicon Macs from Phase 0 onward, including Kokoro voice, Qwen3 wording and Third Eye search-word checks.</li>
+<li>Keep the Third Eye's personal-data search blocker enabled by default; never allow search terms derived from mail or accounts.</li>
+<li>Use only the Tauri updater with signed and notarized packages; ship no telemetry, no open ports and no estate services.</li>
+<li>Treat "all is well" as a coverage claim that may be said only when every registered source was successfully checked.</li>
+<li>Show the source for every statement and keep the daily record for at least two years.</li>
+<li>Complete each phase through <code>governance/milestone-review.json</code> and its acceptance checks, not by a demonstration.</li>
+</ol>
+</section>
+
+<section id="sources">
+<h2>Sources</h2>
+<ol class="sources">
+<li id="ref-1">Emmons, R. A., &amp; McCullough, M. E. (2003). Counting blessings versus burdens: An experimental investigation of gratitude and subjective well-being in daily life. <em>Journal of Personality and Social Psychology, 84</em>(2), 377–389. <a href="https://doi.org/10.1037/0022-3514.84.2.377">https://doi.org/10.1037/0022-3514.84.2.377</a></li>
+<li id="ref-2">Seligman, M. E. P., Steen, T. A., Park, N., &amp; Peterson, C. (2005). Positive psychology progress: Empirical validation of interventions. <em>American Psychologist, 60</em>(5), 410–421. <a href="https://doi.org/10.1037/0003-066X.60.5.410">https://doi.org/10.1037/0003-066X.60.5.410</a></li>
+<li id="ref-3">Cheavens, J. S., &amp; Cregg, D. R. (2020). Gratitude interventions: A review and future directions. In S. J. Lopez, L. M. Edwards, &amp; S. C. Marques (Eds.), <em>The Oxford handbook of positive psychology</em> (3rd ed.). Oxford University Press. <a href="https://doi.org/10.1093/oxfordhb/9780199396511.013.29">https://doi.org/10.1093/oxfordhb/9780199396511.013.29</a></li>
+<li id="ref-4">Diniz, G., Korkes, L., Tristão, L. S., Pelegrini, R., Bellodi, P. L., &amp; Bernardo, W. M. (2023). The effects of gratitude interventions: A systematic review and meta-analysis. <em>Einstein (São Paulo), 21</em>, eRW0371. <a href="https://doi.org/10.31744/einstein_journal/2023RW0371">https://doi.org/10.31744/einstein_journal/2023RW0371</a></li>
+<li id="ref-5">Neff, K. D. (2003). Self-compassion: An alternative conceptualization of a healthy attitude toward oneself. <em>Self and Identity, 2</em>(2), 85–101. <a href="https://doi.org/10.1080/15298860309032">https://doi.org/10.1080/15298860309032</a></li>
+<li id="ref-6">Kabat-Zinn, J. (2013). <em>Full catastrophe living: Using the wisdom of your body and mind to face stress, pain, and illness</em> (Revised ed.). Bantam Books. <a href="https://openlibrary.org/works/OL37478063W">https://openlibrary.org/works/OL37478063W</a></li>
+<li id="ref-7">Hofmann, S. G., Sawyer, A. T., Witt, A. A., &amp; Oh, D. (2010). The effect of mindfulness-based therapy on anxiety and depression: A meta-analytic review. <em>Journal of Consulting and Clinical Psychology, 78</em>(2), 169–183. <a href="https://doi.org/10.1037/a0018555">https://doi.org/10.1037/a0018555</a></li>
+<li id="ref-8">Goyal, M., Singh, S., Sibinga, E. M. S., et al. (2014). Meditation programs for psychological stress and well-being: A systematic review and meta-analysis. <em>JAMA Internal Medicine, 174</em>(3), 357–368. <a href="https://doi.org/10.1001/jamainternmed.2013.13018">https://doi.org/10.1001/jamainternmed.2013.13018</a></li>
+<li id="ref-9">Balban, M. Y., Neri, E., Kogon, M. M., et al. (2023). Brief structured respiration practices enhance mood and reduce physiological arousal. <em>Cell Reports Medicine, 4</em>(1), 100895. <a href="https://doi.org/10.1016/j.xcrm.2022.100895">https://doi.org/10.1016/j.xcrm.2022.100895</a></li>
+<li id="ref-10">Sirois, F. M., &amp; Pychyl, T. A. (2013). Procrastination and the priority of short-term mood regulation: Consequences for future self. <em>Social and Personality Psychology Compass, 7</em>(2), 115–127. <a href="https://doi.org/10.1111/spc3.12011">https://doi.org/10.1111/spc3.12011</a></li>
+<li id="ref-11">Sirois, F. M. (2014). Procrastination and stress: Exploring the role of self-compassion. <em>Self and Identity, 13</em>(2), 128–145. <a href="https://doi.org/10.1080/15298868.2013.763404">https://doi.org/10.1080/15298868.2013.763404</a></li>
+<li id="ref-12">Gollwitzer, P. M., &amp; Sheeran, P. (2006). Implementation intentions and goal achievement: A meta-analysis of effects and processes. <em>Advances in Experimental Social Psychology, 38</em>, 69–119. <a href="https://doi.org/10.1016/S0065-2601(06)38002-1">https://doi.org/10.1016/S0065-2601(06)38002-1</a></li>
+<li id="ref-13">Tauri 2 official documentation. <a href="https://v2.tauri.app/">https://v2.tauri.app/</a></li>
+<li id="ref-14">Tauri <code>WebviewBuilder::data_store_identifier</code> documentation. <a href="https://docs.rs/tauri/latest/tauri/webview/struct.WebviewBuilder.html#method.data_store_identifier">https://docs.rs/tauri/latest/tauri/webview/struct.WebviewBuilder.html#method.data_store_identifier</a></li>
+<li id="ref-15">Tauri Updater plugin. <a href="https://v2.tauri.app/plugin/updater/">https://v2.tauri.app/plugin/updater/</a></li>
+<li id="ref-16">ZEN Engine. GoRules. <a href="https://github.com/gorules/zen">https://github.com/gorules/zen</a></li>
+<li id="ref-17">ZEN Engine documentation. GoRules. <a href="https://docs.gorules.io/">https://docs.gorules.io/</a></li>
+<li id="ref-18">llama.cpp. <a href="https://github.com/ggml-org/llama.cpp">https://github.com/ggml-org/llama.cpp</a></li>
+<li id="ref-19">Qwen3 4B Instruct. Alibaba Cloud. <a href="https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507">https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507</a></li>
+<li id="ref-20">Qwen3 1.7B. Alibaba Cloud. <a href="https://huggingface.co/Qwen/Qwen3-1.7B">https://huggingface.co/Qwen/Qwen3-1.7B</a></li>
+<li id="ref-21">Qwen3-Embedding 0.6B. Alibaba Cloud. <a href="https://huggingface.co/Qwen/Qwen3-Embedding-0.6B">https://huggingface.co/Qwen/Qwen3-Embedding-0.6B</a></li>
+<li id="ref-22">sherpa-onnx. <a href="https://k2-fsa.github.io/sherpa/onnx/">https://k2-fsa.github.io/sherpa/onnx/</a></li>
+<li id="ref-23">Kokoro-82M. hexgrad. <a href="https://huggingface.co/hexgrad/Kokoro-82M">https://huggingface.co/hexgrad/Kokoro-82M</a></li>
+<li id="ref-24">OpenAI Whisper. <a href="https://github.com/openai/whisper">https://github.com/openai/whisper</a></li>
+<li id="ref-25">postgresql_embedded. <a href="https://crates.io/crates/postgresql_embedded">https://crates.io/crates/postgresql_embedded</a></li>
+<li id="ref-26">pgvector. <a href="https://github.com/pgvector/pgvector">https://github.com/pgvector/pgvector</a></li>
+<li id="ref-27">Apple Developer Documentation. <code>WKWebsiteDataStore(forIdentifier:)</code>. <a href="https://developer.apple.com/documentation/webkit/wkwebsitedatastore/init(foridentifier:)">https://developer.apple.com/documentation/webkit/wkwebsitedatastore/init(foridentifier:)</a></li>
+<li id="ref-28">Apple Developer Documentation. Keychain Services. <a href="https://developer.apple.com/documentation/security/keychain-services">https://developer.apple.com/documentation/security/keychain-services</a></li>
+<li id="ref-29">World English Bible. <a href="https://ebible.org/web/">https://ebible.org/web/</a></li>
+<li id="ref-30">Apple Support. Protect data on your Mac with FileVault. <a href="https://support.apple.com/guide/mac-help/protect-data-on-your-mac-with-filevault-mh11785/mac">https://support.apple.com/guide/mac-help/protect-data-on-your-mac-with-filevault-mh11785/mac</a></li>
+<li id="ref-31">RustCrypto. <code>chacha20poly1305</code>. <a href="https://crates.io/crates/chacha20poly1305">https://crates.io/crates/chacha20poly1305</a></li>
+<li id="ref-32">Apple Support. Subscribe to calendars on Mac. <a href="https://support.apple.com/guide/calendar/subscribe-to-calendars-icl1020/mac">https://support.apple.com/guide/calendar/subscribe-to-calendars-icl1020/mac</a></li>
+<li id="ref-33">security-framework. <a href="https://crates.io/crates/security-framework">https://crates.io/crates/security-framework</a></li>
+</ol>
+</section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,179 @@
+{
+ "nodes": [
+  {
+   "id": "in",
+   "type": "inputNode",
+   "position": {
+    "x": 100,
+    "y": 200
+   },
+   "name": "Request"
+  },
+  {
+   "id": "t",
+   "type": "decisionTableNode",
+   "position": {
+    "x": 380,
+    "y": 200
+   },
+   "name": "Milestone review",
+   "content": {
+    "hitPolicy": "first",
+    "inputs": [
+     {
+      "id": "i0",
+      "name": "Every story meets the Definition of Done",
+      "field": "dod_met",
+      "type": "expression"
+     },
+     {
+      "id": "i1",
+      "name": "Open blockers",
+      "field": "blockers",
+      "type": "expression"
+     },
+     {
+      "id": "i2",
+      "name": "Demo recorded (screens or film of the working result)",
+      "field": "demo_recorded",
+      "type": "expression"
+     },
+     {
+      "id": "i3",
+      "name": "Retrospective written: what to keep, what to change",
+      "field": "retro_written",
+      "type": "expression"
+     },
+     {
+      "id": "i4",
+      "name": "Lessons filed in the journal",
+      "field": "lessons_filed",
+      "type": "expression"
+     },
+     {
+      "id": "i5",
+      "name": "Owner accepted the demo",
+      "field": "owner_accepted",
+      "type": "expression"
+     }
+    ],
+    "outputs": [
+     {
+      "id": "o0",
+      "name": "Outcome",
+      "field": "outcome",
+      "type": "expression"
+     },
+     {
+      "id": "o1",
+      "name": "Reason",
+      "field": "reason",
+      "type": "expression"
+     }
+    ],
+    "rules": [
+     {
+      "_id": "r00",
+      "i0": "",
+      "i1": "> 0",
+      "i2": "",
+      "i3": "",
+      "i4": "",
+      "i5": "",
+      "o0": "\"held\"",
+      "o1": "\"blockers are open\""
+     },
+     {
+      "_id": "r01",
+      "i0": "false",
+      "i1": "",
+      "i2": "",
+      "i3": "",
+      "i4": "",
+      "i5": "",
+      "o0": "\"held\"",
+      "o1": "\"a story does not meet the Definition of Done; it moves to the next milestone or the milestone waits\""
+     },
+     {
+      "_id": "r02",
+      "i0": "",
+      "i1": "",
+      "i2": "false",
+      "i3": "",
+      "i4": "",
+      "i5": "",
+      "o0": "\"held\"",
+      "o1": "\"no demo: show it working, do not describe it\""
+     },
+     {
+      "_id": "r03",
+      "i0": "",
+      "i1": "",
+      "i2": "",
+      "i3": "false",
+      "i4": "",
+      "i5": "",
+      "o0": "\"held\"",
+      "o1": "\"no retrospective\""
+     },
+     {
+      "_id": "r04",
+      "i0": "",
+      "i1": "",
+      "i2": "",
+      "i3": "",
+      "i4": "false",
+      "i5": "",
+      "o0": "\"held\"",
+      "o1": "\"lessons not filed in the journal\""
+     },
+     {
+      "_id": "r05",
+      "i0": "",
+      "i1": "",
+      "i2": "",
+      "i3": "",
+      "i4": "",
+      "i5": "false",
+      "o0": "\"awaiting-owner\"",
+      "o1": "\"ready for the owner's review\""
+     },
+     {
+      "_id": "r06",
+      "i0": "",
+      "i1": "",
+      "i2": "",
+      "i3": "",
+      "i4": "",
+      "i5": "",
+      "o0": "\"closed\"",
+      "o1": "\"milestone closed\""
+     }
+    ]
+   }
+  },
+  {
+   "id": "out",
+   "type": "outputNode",
+   "position": {
+    "x": 700,
+    "y": 200
+   },
+   "name": "Response"
+  }
+ ],
+ "edges": [
+  {
+   "id": "e1",
+   "sourceId": "in",
+   "targetId": "t",
+   "type": "edge"
+  },
+  {
+   "id": "e2",
+   "sourceId": "t",
+   "targetId": "out",
+   "type": "edge"
+  }
+ ]
+}

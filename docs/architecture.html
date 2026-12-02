@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dayspring Architecture</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<meta name="description" content="Architecture for Dayspring: a self-contained Mac app (Tauri 2, Rust) with on-device inference, voice, storage and a read-only browser bot. No servers, no APIs, no paid services.">
+<style>
+:root{
+  --panel:rgba(22,26,50,.70); --card:rgba(255,255,255,.06); --tint:rgba(255,255,255,.07);
+  --ink:#eee8dc; --soft:#c3bdd0; --line:rgba(255,255,255,.14);
+  --amber:#f0b86a; --sage:#a9cdb4; --sky:#c9c2f2; --rose:#e9a9b8; --bg:#1d2238;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#1d2238}}
+:root[data-theme="dark"]{--bg:#1d2238}
+*{box-sizing:border-box}
+html{font-size:100%}
+body{margin:0;color:var(--ink);background:var(--bg);font:1.125rem/1.75 "Newsreader",Georgia,serif}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:#1d2238 url("../assets/background.jpg?v=1") center 40%/cover no-repeat}
+body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(20,22,45,.15),rgba(20,22,45,.6))}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+header .wrap{min-height:60vh;display:flex;flex-direction:column;justify-content:flex-end;padding:5rem 16px 2.5rem}
+@media (min-width:900px){header .wrap{align-items:flex-end;text-align:right}}
+header *{text-shadow:0 1px 3px rgba(10,12,30,.75),0 0 24px rgba(10,12,30,.45)}
+.kicker{font:600 1rem/1.4 "Inter",system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#f4c98a}
+h1{font-size:3.2rem;line-height:1.1;margin:.3rem 0 .6rem;font-weight:500;color:#fbf7f0}
+.lede{font-size:1.3rem;max-width:36ch;margin:0;color:#fbf7f0}
+.meta{font:1rem/1.5 "Inter",system-ui,sans-serif;margin-top:1rem;color:#efe8f6}
+main.wrap{background:var(--panel);border-radius:18px;padding:1.5rem 2rem 1rem;margin-bottom:4rem;border:1px solid rgba(255,255,255,.08);
+  box-shadow:0 10px 50px rgba(8,10,25,.3);-webkit-backdrop-filter:blur(18px) saturate(1.1);backdrop-filter:blur(18px) saturate(1.1)}
+@media (max-width:640px){h1{font-size:2.4rem} main.wrap{padding:1rem 1.1rem;margin-left:8px;margin-right:8px}}
+h2{font-size:1.75rem;font-weight:500;color:#fbf6ec;margin:2.75rem 0 .75rem;padding-top:.75rem;border-top:1px solid var(--line)}
+h2:first-of-type{border-top:0;margin-top:1rem}
+h3{font-size:1.3rem;font-weight:500;color:#f3d9b0;margin:1.75rem 0 .5rem}
+p,li{max-width:72ch}
+strong{font-weight:600;color:#fbf6ec}
+a{color:var(--sky);text-decoration-color:rgba(201,194,242,.4)}
+code{font:1rem "IBM Plex Mono",Menlo,monospace;background:var(--tint);padding:.05rem .3rem;border-radius:4px;color:#f3e6cf}
+.quote{border-left:4px solid rgba(240,184,106,.7);background:var(--card);padding:1rem 1.25rem;border-radius:0 12px 12px 0;margin:1.25rem 0}
+.quote p{margin:.3rem 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1rem 1.25rem;margin:1rem 0}
+.tablewrap{overflow-x:auto;margin:1rem 0}
+table{width:100%;border-collapse:collapse;font:1.0625rem/1.5 "Inter",system-ui,sans-serif}
+th,td{text-align:left;vertical-align:top;padding:.6rem .7rem;border-bottom:1px solid var(--line)}
+th{color:var(--soft);font-weight:600}
+td:first-child{color:#fbf6ec;font-weight:600;width:30%;min-width:9rem}
+td,th{overflow-wrap:break-word}
+@media (max-width:640px){
+  table,tbody,tr,td{display:block;width:auto}
+  tr:has(th){display:none}
+  tr{padding:.8rem 0;border-bottom:1px solid var(--line)}
+  td{border:0;padding:.15rem 0}
+  td:first-child{width:auto;min-width:0;margin-bottom:.2rem}
+}
+.diagram{overflow-x:auto;margin:1.25rem -0.5rem;padding:.5rem}
+.diagram svg{display:block;min-width:820px;width:100%;height:auto}
+.legend{font:1rem/1.5 "Inter",system-ui,sans-serif;color:var(--soft)}
+ol.flow li{margin:.35rem 0}
+.src li{font:1rem/1.6 "Inter",system-ui,sans-serif}
+footer{margin:3rem 0 2rem;color:var(--soft);font:1rem/1.5 "Inter",system-ui,sans-serif}
+
+/* webspinner.com brand type (Pablo, 2 Dec 2026) and no overflow on phones */
+h1,h2,h3,h4{font-family:"Newsreader",Georgia,serif;font-weight:500}
+li,td,p{overflow-wrap:anywhere}
+code{overflow-wrap:anywhere}
+.req{text-transform:uppercase}
+sup,sup a{font-size:1rem;line-height:0}
+em,i{font-style:normal;font-weight:500}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="kicker">Dayspring · architecture draft 1</div>
+  <h1>One Mac. Everything inside.</h1>
+  <p class="lede">Dayspring runs entirely on the Mac of the person who uses it. Rules make its decisions; a local model handles only language. No servers, no accounts, no APIs, nothing to pay for.</p>
+  <div class="meta">2 December 2026 · Tauri 2 and Rust · macOS on Apple silicon first</div>
+</div></header>
+
+<main class="wrap">
+
+<h2>1. What this must achieve</h2>
+<div class="quote"><p>"Keep in mind that this will be shared with the world, so none of it should be dependent upon this estate. Any inference or other capabilities will have to be self-contained in the App. I do not mind if this is a Tauri App written in Rust and has a Mac Only version for now. Do not guess."</p></div>
+<ul>
+<li><strong>Self-contained.</strong> Everything Dayspring needs is inside the app or downloaded once at install: its language model, embeddings, voice, speech recognition, database and browser. After that it works with only the internet connection it uses to visit your own websites.</li>
+<li><strong>Private by construction.</strong> Mail, finances and journal never leave the Mac. There is no Dayspring server to send them to.</li>
+<li><strong>Built on open source.</strong> Every component Dayspring builds on has a permissive open-source licence (MIT, Apache-2.0 or PostgreSQL). Dayspring itself is source-available, all rights reserved: published to read, used or changed only with permission (owner, 2 Dec 2026).</li>
+<li><strong>Proven parts, thin glue.</strong> Each capability uses an established open-source project. Dayspring's own code connects them and holds its knowledge: recipes, practices and the language guide.</li>
+</ul>
+<p>This document superseded the home-server hosting described in requirements draft 2. Dayspring is an app that runs on its owner's own Mac.</p>
+
+<h2>2. The whole picture</h2>
+<div class="diagram" role="img" aria-label="Architecture diagram: the Mac hardware at the bottom, macOS system software above it, the Dayspring app with its eight parts above that, and the outside world reached only by the Bot (your accounts) and the Third Eye (the public web).">
+<svg viewBox="0 0 1000 760" xmlns="http://www.w3.org/2000/svg" font-family=""Inter",system-ui,sans-serif">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f0b86a"/></marker></defs>
+<rect x="20" y="16" width="960" height="92" rx="14" fill="rgba(255,255,255,.04)" stroke="rgba(233,169,184,.7)" stroke-dasharray="6 5"/>
+<text x="40" y="44" fill="#e9a9b8" font-size="15" font-weight="600" letter-spacing="1.5">THE OUTSIDE WORLD · read only, over HTTPS · nothing about you is sent</text>
+<g font-size="15">
+<rect x="40" y="58" width="172" height="36" rx="8" fill="rgba(233,169,184,.12)" stroke="rgba(233,169,184,.5)"/><text x="126.0" y="81" text-anchor="middle" fill="#eee8dc">Your mailbox site</text>
+<rect x="224" y="58" width="172" height="36" rx="8" fill="rgba(233,169,184,.12)" stroke="rgba(233,169,184,.5)"/><text x="310.0" y="81" text-anchor="middle" fill="#eee8dc">Your bank sites</text>
+<rect x="408" y="58" width="172" height="36" rx="8" fill="rgba(233,169,184,.12)" stroke="rgba(233,169,184,.5)"/><text x="494.0" y="81" text-anchor="middle" fill="#eee8dc">Your card sites</text>
+<rect x="592" y="58" width="172" height="36" rx="8" fill="rgba(233,169,184,.06)" stroke="rgba(233,169,184,.3)"/><text x="678.0" y="81" text-anchor="middle" fill="#c3bdd0">Updates (signed)</text>
+<rect x="776" y="58" width="184" height="36" rx="8" fill="rgba(240,184,106,.14)" stroke="rgba(240,184,106,.75)"/><text x="868.0" y="81" text-anchor="middle" fill="#eee8dc">The public web</text>
+</g>
+<line x1="300" y1="108" x2="300" y2="176" stroke="#f0b86a" stroke-width="2" marker-start="url(#ar)" marker-end="url(#ar)"/>
+<text x="290" y="121" text-anchor="end" fill="#f0b86a" font-size="12">your pages, signed in, read only</text>
+<rect x="20" y="126" width="960" height="378" rx="16" fill="rgba(240,184,106,.05)" stroke="rgba(240,184,106,.7)"/>
+<text x="40" y="154" fill="#f0b86a" font-size="15" font-weight="600" letter-spacing="1.5">THE DAYSPRING APP · one signed Tauri 2 bundle, written in Rust</text>
+<rect x="40" y="176" width="300" height="108" rx="12" fill="rgba(233,169,184,.10)" stroke="rgba(233,169,184,.6)"/>
+<text x="58" y="202" fill="#fbf6ec" font-size="17" font-weight="600">The Bot</text>
+<text x="58" y="226" fill="#c3bdd0" font-size="14">its own WebKit windows, one store</text>
+<text x="58" y="248" fill="#c3bdd0" font-size="14">per site · recipes · read-only guard</text>
+<text x="58" y="270" fill="#c3bdd0" font-size="14">saved page evidence</text>
+<rect x="360" y="176" width="280" height="108" rx="12" fill="rgba(240,184,106,.12)" stroke="rgba(240,184,106,.7)"/>
+<text x="378" y="202" fill="#fbf6ec" font-size="17" font-weight="600">Rules and procedures</text>
+<text x="378" y="226" fill="#c3bdd0" font-size="14">ZEN rules engine: every decision</text>
+<text x="378" y="248" fill="#c3bdd0" font-size="14">procedures · facts · checker</text>
+<text x="378" y="270" fill="#c3bdd0" font-size="14">tasks · calendar file</text>
+<rect x="660" y="176" width="280" height="108" rx="12" fill="rgba(201,194,242,.12)" stroke="rgba(201,194,242,.6)"/>
+<text x="678" y="202" fill="#fbf6ec" font-size="17" font-weight="600">Dayspring window</text>
+<text x="678" y="226" fill="#c3bdd0" font-size="14">Opening · Mindful work · Pause</text>
+<text x="678" y="248" fill="#c3bdd0" font-size="14">system WebKit view</text>
+<text x="678" y="270" fill="#c3bdd0" font-size="14">dawn-lake picture, dusk glass</text>
+<rect x="40" y="310" width="172" height="120" rx="12" fill="rgba(169,205,180,.10)" stroke="rgba(169,205,180,.6)"/>
+<text x="58" y="336" fill="#fbf6ec" font-size="17" font-weight="600">Mind</text>
+<text x="58" y="360" fill="#c3bdd0" font-size="14">llama.cpp, Metal</text>
+<text x="58" y="382" fill="#c3bdd0" font-size="14">Qwen3 + embeddings</text>
+<text x="58" y="404" fill="#c3bdd0" font-size="14">language only</text>
+<rect x="224" y="310" width="172" height="120" rx="12" fill="rgba(169,205,180,.10)" stroke="rgba(169,205,180,.6)"/>
+<text x="242" y="336" fill="#fbf6ec" font-size="17" font-weight="600">Voice</text>
+<text x="242" y="360" fill="#c3bdd0" font-size="14">sherpa-onnx</text>
+<text x="242" y="382" fill="#c3bdd0" font-size="14">Kokoro speaks</text>
+<text x="242" y="404" fill="#c3bdd0" font-size="14">Whisper listens</text>
+<rect x="408" y="310" width="172" height="120" rx="12" fill="rgba(201,194,242,.10)" stroke="rgba(201,194,242,.6)"/>
+<text x="426" y="336" fill="#fbf6ec" font-size="17" font-weight="600">Store</text>
+<text x="426" y="360" fill="#c3bdd0" font-size="14">PostgreSQL</text>
+<text x="426" y="382" fill="#c3bdd0" font-size="14">+ pgvector (RAG)</text>
+<text x="426" y="404" fill="#c3bdd0" font-size="14">Unix socket only</text>
+<rect x="592" y="310" width="172" height="120" rx="12" fill="rgba(240,184,106,.10)" stroke="rgba(240,184,106,.6)"/>
+<text x="610" y="336" fill="#fbf6ec" font-size="17" font-weight="600">Keeper</text>
+<text x="610" y="360" fill="#c3bdd0" font-size="14">overnight helper</text>
+<text x="610" y="382" fill="#c3bdd0" font-size="14">runs with the</text>
+<text x="610" y="404" fill="#c3bdd0" font-size="14">window closed</text>
+<rect x="776" y="310" width="184" height="120" rx="12" fill="rgba(240,184,106,.14)" stroke="rgba(240,184,106,.75)"/>
+<text x="794" y="336" fill="#fbf6ec" font-size="17" font-weight="600">The Third Eye</text>
+<text x="794" y="360" fill="#c3bdd0" font-size="14">reads the public web</text>
+<text x="794" y="382" fill="#c3bdd0" font-size="14">never signed in</text>
+<text x="794" y="404" fill="#c3bdd0" font-size="14">cites every source</text>
+<g stroke="#f0b86a" stroke-width="1.6" fill="none" opacity=".85">
+<line x1="340" y1="230" x2="360" y2="230" marker-end="url(#ar)" marker-start="url(#ar)"/>
+<line x1="640" y1="230" x2="660" y2="230" marker-end="url(#ar)" marker-start="url(#ar)"/>
+<line x1="420" y1="284" x2="126" y2="310" marker-end="url(#ar)"/>
+<line x1="470" y1="284" x2="310" y2="310" marker-end="url(#ar)"/>
+<line x1="520" y1="284" x2="494" y2="310" marker-end="url(#ar)" marker-start="url(#ar)"/>
+<line x1="580" y1="284" x2="678" y2="310" marker-start="url(#ar)"/>
+<line x1="630" y1="284" x2="840" y2="310" marker-end="url(#ar)" marker-start="url(#ar)"/>
+<polyline points="968,94 968,370 960,370" stroke-width="2" marker-start="url(#ar)" marker-end="url(#ar)"/>
+</g>
+<text x="40" y="470" fill="#c3bdd0" font-size="14">Models and the database live in the app's own folder: ~/Library/Application Support/Dayspring</text>
+<text x="40" y="492" fill="#c3bdd0" font-size="14">Secrets (site passwords, the data key) live in the macOS Keychain, unlocked with Touch ID</text>
+<!-- macOS -->
+  <rect x="20" y="522" width="960" height="104" rx="16" fill="rgba(201,194,242,.06)" stroke="rgba(201,194,242,.6)"/>
+  <text x="40" y="550" fill="#c9c2f2" font-size="15" font-weight="600" letter-spacing="1.5">SYSTEM SOFTWARE · macOS 14 Sonoma or later (included with the Mac)</text>
+  <g font-size="14" fill="#eee8dc">
+    <rect x="40" y="564" width="140" height="44" rx="8" fill="rgba(255,255,255,.05)" stroke="rgba(201,194,242,.4)"/><text x="110" y="591" text-anchor="middle">WebKit</text>
+    <rect x="192" y="564" width="140" height="44" rx="8" fill="rgba(255,255,255,.05)" stroke="rgba(201,194,242,.4)"/><text x="262" y="591" text-anchor="middle">Metal (GPU)</text>
+    <rect x="344" y="564" width="140" height="44" rx="8" fill="rgba(255,255,255,.05)" stroke="rgba(201,194,242,.4)"/><text x="414" y="591" text-anchor="middle">Keychain</text>
+    <rect x="496" y="564" width="140" height="44" rx="8" fill="rgba(255,255,255,.05)" stroke="rgba(201,194,242,.4)"/><text x="566" y="591" text-anchor="middle">FileVault</text>
+    <rect x="648" y="564" width="140" height="44" rx="8" fill="rgba(255,255,255,.05)" stroke="rgba(201,194,242,.4)"/><text x="718" y="591" text-anchor="middle">Login items</text>
+    <rect x="800" y="564" width="160" height="44" rx="8" fill="rgba(255,255,255,.05)" stroke="rgba(201,194,242,.4)"/><text x="880" y="591" text-anchor="middle">Core Audio</text>
+  </g>
+
+  <!-- Hardware -->
+  <rect x="20" y="644" width="960" height="100" rx="16" fill="rgba(169,205,180,.06)" stroke="rgba(169,205,180,.6)"/>
+  <text x="40" y="672" fill="#a9cdb4" font-size="15" font-weight="600" letter-spacing="1.5">PHYSICAL · one Mac with Apple silicon (M1 or later), bought at any store</text>
+  <g font-size="14" fill="#eee8dc">
+    <rect x="40" y="686" width="170" height="44" rx="8" fill="rgba(255,255,255,.05)" stroke="rgba(169,205,180,.4)"/><text x="125" y="713" text-anchor="middle">CPU + GPU</text>
+    <rect x="222" y="686" width="190" height="44" rx="8" fill="rgba(255,255,255,.05)" stroke="rgba(169,205,180,.4)"/><text x="317" y="713" text-anchor="middle">16 GB unified memory</text>
+    <rect x="424" y="686" width="170" height="44" rx="8" fill="rgba(255,255,255,.05)" stroke="rgba(169,205,180,.4)"/><text x="509" y="713" text-anchor="middle">SSD, ~10 GB free</text>
+    <rect x="606" y="686" width="170" height="44" rx="8" fill="rgba(255,255,255,.05)" stroke="rgba(169,205,180,.4)"/><text x="691" y="713" text-anchor="middle">Mic + speakers</text>
+    <rect x="788" y="686" width="172" height="44" rx="8" fill="rgba(255,255,255,.05)" stroke="rgba(169,205,180,.4)"/><text x="874" y="713" text-anchor="middle">Home internet</text>
+  </g>
+</svg>
+</div>
+<p class="legend">Read it from the bottom up: an ordinary Mac, the system software that comes with it, and the Dayspring app on top. The dashed band at the top is the only thing outside the Mac. Two parts reach it, and only to read: the Bot visits your own accounts, signed in as you; the Third Eye reads the public web, never signed in and never carrying anything about you.</p>
+
+<h2>3. Procedure first; inference for language only</h2>
+<div class="quote"><p>"As much of the architecture should be procedural and deterministic. Inference should be limited to NLP only. Even Reasoning should be done in the best rules engine available that is free."</p></div>
+<p>Dayspring makes every decision with fixed procedures and rules that give the same answer every time and can be read by a person. The language model handles only language. It reads words and writes words, and it is never asked to decide or reason.</p>
+<h3>The rules engine: ZEN Engine</h3>
+<p><strong>ZEN Engine</strong> (GoRules, MIT licence) is a business-rules engine written in Rust and built to be embedded inside an application. It evaluates decision tables (row by row, with a chosen hit policy), expressions and decision graphs. The rules themselves are JSON documents (JDM), and its open-source visual editor shows them as tables a person can read and change. That keeps the reasoning in data the owner can see, not hidden in code or in a model.</p>
+<div class="tablewrap"><table>
+<tr><th>Engine</th><th>Licence</th><th>Why it was or was not chosen</th></tr>
+<tr><td>ZEN Engine</td><td>MIT</td><td><strong>Chosen.</strong> Native Rust, embeds in the app with no extra runtime, decision tables and graphs, readable JSON rules, open visual editor, actively maintained (v2.x). Its maker controls the roadmap, which is acceptable for an MIT engine that Dayspring can keep using as is.</td></tr>
+<tr><td>Drools</td><td>Apache-2.0</td><td>The most mature engine of all, widely used on servers. It needs a Java runtime, which would add a bundled JVM to a small Mac app. It stays the choice for server work, not for Dayspring.</td></tr>
+<tr><td>Decision Toolkit (dsntk)</td><td>MIT/Apache-2.0</td><td>Rust, and implements the OMG DMN standard that Drools also uses. No published conformance result was found, so it is held as the alternative if a standards-based format becomes important.</td></tr>
+<tr><td>Datalog (Ascent, Nemo)</td><td>MIT/Apache-2.0</td><td>Strong for logical deduction over relations. Dayspring's decisions are tables and thresholds, which ZEN reads more plainly. Matching (a payment to a bill) is done by plain Rust procedures.</td></tr>
+</table></div>
+<h3>What decides each step</h3>
+<div class="tablewrap"><table>
+<tr><th>Step</th><th>Done by</th><th>Inference?</th></tr>
+<tr><td>When to run</td><td>Procedure (Keeper schedule)</td><td>None</td></tr>
+<tr><td>Visiting sites, signing in, reading pages</td><td>Procedure (Bot recipes: addresses, page landmarks, selectors)</td><td>None</td></tr>
+<tr><td>Reading numbers, dates and names off a page</td><td>Procedure (recipe selectors and parsers)</td><td>None</td></tr>
+<tr><td>Matching payments, bills, statements and autopay</td><td>Procedure (Rust matching code)</td><td>None</td></tr>
+<tr><td>Is a charge expected, ordinary, or worth a look; what to tend and in what order; when to offer a Pause; which blessings to show; whether a Third Eye finding reaches you</td><td>Rules (ZEN decision tables)</td><td>None</td></tr>
+<tr><td>Understanding an email's words (is it a thanks, a request, a bill; what date does it mention)</td><td>Mind, returning typed labels and fields that must match a JSON Schema; the rules then decide</td><td>NLP</td></tr>
+<tr><td>Summarising a public page for the Third Eye</td><td>Mind, with the page's link kept; the rules decide relevance</td><td>NLP</td></tr>
+<tr><td>Finding relevant library passages and journal entries</td><td>Embeddings + pgvector similarity</td><td>NLP</td></tr>
+<tr><td>Writing the gentle wording around fixed facts</td><td>Mind; then the checker</td><td>NLP</td></tr>
+<tr><td>Checking every sentence (forbidden words, numbers and dates match the Store)</td><td>Procedure (checker)</td><td>None</td></tr>
+<tr><td>Speaking and listening</td><td>Voice models</td><td>Speech</td></tr>
+</table></div>
+<p>If the Mind is ever unsure, gives output that does not match its schema, or fails the checker, the procedure falls back to a plain, approved sentence. Dayspring always works without the model, just less gracefully.</p>
+
+<h2>4. How a day flows</h2>
+<ol class="flow">
+<li><strong>Overnight, the Keeper wakes</strong> at the time you set. If the Mac is asleep then, it starts as soon as the Mac wakes, and before the opening is shown.</li>
+<li><strong>The Bot visits your sites</strong> in its own windows. It unlocks each site's password from the Keychain, signs in only if the site asks, follows that site's recipe, and saves the text and a picture of each page it read.</li>
+<li><strong>The Third Eye reads the public web</strong> for anything that touches your accounts, your day or what you are tending, and saves trusted findings with their sources.</li>
+<li><strong>Procedures turn pages into facts</strong> (balances, due dates, charges, autopay, kind messages), the Mind labels the words in emails, and the <strong>ZEN rules decide</strong> what each fact means: all is well, worth a look, or something to tend.</li>
+<li><strong>The Mind writes the gentle words.</strong> It retrieves from the library (evidence, practices, readings, language guide) and from your journal, and writes only the sentences around facts the code has already filled in.</li>
+<li><strong>The checker reads every sentence</strong>: no forbidden words, and every number and date must match the Store. A failing sentence is replaced by an approved template.</li>
+<li><strong>The Voice records the opening</strong> ahead of time, so it plays at once when you open Dayspring.</li>
+<li><strong>When you open the window</strong>: gratitude first, then mindful work one thing at a time, and a Pause button everywhere. If you speak a blessing, Whisper hears it on the Mac and it goes into your journal.</li>
+</ol>
+
+<h2>5. Physical infrastructure</h2>
+<div class="tablewrap"><table>
+<tr><th>Item</th><th>Requirement</th><th>Why</th></tr>
+<tr><td>Computer</td><td>A Mac with Apple silicon (M1 or later)</td><td>llama.cpp runs its models on the Mac's GPU through Metal, and Apple silicon shares one pool of memory between CPU and GPU. Intel Macs are not supported in version 1.</td></tr>
+<tr><td>Memory</td><td>16 GB recommended; 8 GB works with the smaller model</td><td>The default language model is about 2.5 GB in memory at 4-bit precision, with embeddings, voice, database and WebKit alongside it. On 8 GB the app picks the 1.7-billion-parameter model instead. The real figures are measured in Phase 0 and published.</td></tr>
+<tr><td>Storage</td><td>About 10 GB free</td><td>Models (about 4 GB in all), the database, saved page evidence and room to grow</td></tr>
+<tr><td>Audio</td><td>The Mac's own speakers and microphone</td><td>For the voice and for speaking a blessing aloud</td></tr>
+<tr><td>Network</td><td>Ordinary home internet</td><td>Only to visit your own websites, and once to download models and updates</td></tr>
+<tr><td>Power</td><td>Household power; laptop or desktop</td><td>No server, no cooling, no data centre</td></tr>
+</table></div>
+
+<h2>6. System software required</h2>
+<div class="tablewrap"><table>
+<tr><th>Part</th><th>Comes from</th><th>Used for</th></tr>
+<tr><td>macOS 14 Sonoma or later</td><td>Apple, with the Mac</td><td>Version 14 is needed so each website the Bot visits can have its own separate cookie store (Tauri's <code>data_store_identifier</code>).</td></tr>
+<tr><td>WebKit (WKWebView)</td><td>macOS</td><td>Draws the Dayspring window, and runs the Bot's browser windows</td></tr>
+<tr><td>Metal</td><td>macOS</td><td>Runs the language and embedding models on the GPU</td></tr>
+<tr><td>Keychain + Touch ID</td><td>macOS</td><td>Holds site passwords and the database's encryption key</td></tr>
+<tr><td>FileVault</td><td>macOS (Dayspring checks it is on)</td><td>Encrypts the whole disk, including Dayspring's folder</td></tr>
+<tr><td>Login items (SMAppService)</td><td>macOS 13+</td><td>Registers the Keeper so overnight work runs without the window open; you can see it and switch it off in System Settings</td></tr>
+<tr><td>Core Audio</td><td>macOS</td><td>Plays the voice and records speech</td></tr>
+</table></div>
+<p>Nothing else needs to be installed. Python, Homebrew, Docker, Firefox and a separate database server are all unnecessary.</p>
+
+<h2>7. Inside the app</h2>
+<div class="tablewrap"><table>
+<tr><th>Part</th><th>Open-source component (licence)</th><th>Notes</th></tr>
+<tr><td>App shell</td><td>Tauri 2 (MIT/Apache-2.0)</td><td>Rust core with a web interface in the system WebKit view, so the app stays small. Signed with a Developer ID and notarized by Apple, using Tauri's own signing support.</td></tr>
+<tr><td>Language model runtime</td><td>llama.cpp (MIT) via the <code>llama-cpp-2</code> Rust crate</td><td>Runs in the app's own process, on Metal by default on Apple silicon. Loads GGUF model files.</td></tr>
+<tr><td>Language model</td><td>Qwen3 4B Instruct, 4-bit GGUF (Apache-2.0); Qwen3 1.7B on 8 GB Macs</td><td>Writes only the gentle wording; never invents facts (checked)</td></tr>
+<tr><td>Embeddings (RAG)</td><td>Qwen3-Embedding 0.6B, GGUF (Apache-2.0), in the same llama.cpp runtime</td><td>One runtime for both models</td></tr>
+<tr><td>Voice out</td><td>sherpa-onnx (Apache-2.0), official Rust crate, with Kokoro-82M (Apache-2.0)</td><td>Natural-sounding speech, fully offline. The voice is chosen by listening tests before release.</td></tr>
+<tr><td>Voice in</td><td>sherpa-onnx with a Whisper model (MIT)</td><td>Hears a spoken blessing on the Mac itself; nothing is uploaded</td></tr>
+<tr><td>Store</td><td>PostgreSQL (PostgreSQL licence), started by the app with the <code>postgresql_embedded</code> crate (MIT/Apache-2.0), plus pgvector (PostgreSQL licence)</td><td>A private database the app starts and stops itself. It listens only on a Unix socket in Dayspring's folder, never on the network. pgvector is built for Apple silicon and shipped in the bundle.</td></tr>
+<tr><td>Encryption</td><td>RustCrypto XChaCha20-Poly1305 (MIT/Apache-2.0); <code>security-framework</code> crate for the Keychain</td><td>Sensitive fields are encrypted with a key that lives only in the Keychain</td></tr>
+<tr><td>Bot browser</td><td>System WebKit through Tauri's multiwebview windows</td><td>Each site gets its own window and cookie store. The ideas proven in an earlier browser-automation prototype (recipes as data, an address allowlist, a block on pay and transfer controls, saved evidence) are carried over as Rust code.</td></tr>
+<tr><td>The Third Eye</td><td>System WebKit (same as the Bot), with a separate cookie store cleared after every visit; the local Mind summarises</td><td>Reads public pages only, never signed in. Source trust levels and fixed rules decide what reaches you; every finding keeps its link.</td></tr>
+<tr><td>Rules engine</td><td>ZEN Engine (MIT), <code>zen-engine</code> crate</td><td>Every decision, as JSON decision tables shipped with the app and readable in its open visual editor</td></tr>
+<tr><td>Calendar</td><td>An iCalendar (.ics) file written by the core</td><td>Subscribed to in Apple Calendar on the same Mac. No server.</td></tr>
+<tr><td>Updates</td><td>Tauri updater plugin (MIT/Apache-2.0)</td><td>Only accepts updates signed with Dayspring's release key</td></tr>
+</table></div>
+
+<h2>8. The Third Eye</h2>
+<div class="quote"><p>"I want Dayspring to have wisdom beyond human capabilities. So one of the architecture elements needs to be "The Third Eye" and it can fetch web content and read web pages as needed to be informed and save the patron from having to do so."</p></div>
+<p>The Third Eye is Dayspring's reader of the wider world. Where the Bot looks only at your own accounts, the Third Eye reads public pages, more than any person has time for, and brings back only what matters to you, with its sources. You no longer have to go looking.</p>
+<h3>What it watches</h3>
+<ul>
+<li><strong>Things that touch your accounts:</strong> your bank's and card companies' public notices (service changes, new fees, outages), and fraud and scam warnings from consumer-protection agencies that name them.</li>
+<li><strong>Things that touch your day:</strong> sunrise, weather and air quality for your town; holidays and closures that move due dates.</li>
+<li><strong>Things that touch what you are tending:</strong> when there is a letter from the county, the county's own public page on that subject; when a form is due, the official instructions for it.</li>
+<li><strong>Things that nourish:</strong> new public-domain readings and evidence for the library, which are added only after the checks in the requirements (D-1 to D-3).</li>
+<li><strong>Anything you ask:</strong> "Find out what this letter means." It reads the official sources and returns a short, plain answer with links.</li>
+</ul>
+<h3>How it reads</h3>
+<ul>
+<li><strong>Same engine as the Bot, different rules.</strong> It uses its own WebKit windows with a separate, empty cookie store that is cleared after every visit. It never signs in, never fills in a form and never carries a cookie from your accounts.</li>
+<li><strong>Nothing about you leaves the Mac.</strong> When the Third Eye searches, the words it sends are general topics ("Riverbend Community Credit Union service notice", a made-up example), never your name, account details or the contents of your mail. The search words are built by code, and the checker blocks any that contain personal data.</li>
+<li><strong>Sources it trusts first:</strong> official and primary sites (government agencies, the institution's own pages, standards bodies, peer-reviewed journals). Each source carries a trust level in its recipe, and lower-trust pages can corroborate a finding but never stand alone.</li>
+<li><strong>The Mind reads, the rules decide.</strong> The local model summarises what a page says. ZEN decision tables decide whether it reaches you: the source must be trusted, the date recent, and the finding must matter to something in your Store. Every finding keeps its link and a saved copy of the page.</li>
+<li><strong>Polite reading:</strong> it follows each site's robots.txt, reads at a human pace and keeps what it fetches in the Store so it does not read the same page twice.</li>
+</ul>
+<h3>How it speaks</h3>
+<p>Findings arrive in Dayspring's own voice, as blessings or as something to tend, never as news alerts. "Your bank has posted that its website will be resting on Sunday morning. Nothing is needed from you." Every finding can be opened to show the page it came from. The Third Eye never claims more than its sources say.</p>
+<p>About "wisdom beyond human": what the Third Eye adds is breadth and patience. It reads more, more often, and remembers what it read. It does not claim to know more than its sources. Its value is that it reads everything you would want read, checks it, and tells you only what serves you.</p>
+
+<h2>9. Choices weighed</h2>
+<h3>The model runtime: llama.cpp, not Apple's built-in model</h3>
+<p>Apple's Foundation Models framework (macOS 26) gives apps a free on-device model of about 3 billion parameters with no download. It was not chosen as the base for three reasons. It works only on Macs with Apple Intelligence switched on. Its interface is in Swift, not Rust. And it would tie Dayspring to Apple when Windows and Linux versions come later. llama.cpp runs open models you can ship and inspect, on every Apple silicon Mac. Apple's model can be added later as an optional extra.</p>
+<h3>The Bot's browser: the system WebKit, not a separate Firefox</h3>
+<p>An earlier prototype drove Firefox through geckodriver. A shared app cannot assume its owner has Firefox installed, and shipping a copy of Firefox brings Mozilla's trademark rules for redistributed builds. Tauri can open its own WebKit windows, each with a separate cookie store (macOS 14 and later), load pages and read them through injected scripts. The Bot therefore runs on the browser engine already inside every Mac. What made that prototype valuable (recipes as data, the read-only guard, saved evidence) moves into Dayspring's Rust core. Firefox stays an optional engine for people who have it.</p>
+<h3>Passwords: the Keychain, not a server vault</h3>
+<p>A shared app cannot depend on a password server that only one household runs. Dayspring keeps each site's password in the owner's macOS Keychain. Touch ID unlocks it, and only Dayspring's signed code can read it. The person enters each password once, or Dayspring offers to import it from a password-manager export file. Owners who run a self-hosted password manager can link it later as an optional source.</p>
+<h3>Storage: PostgreSQL inside the app</h3>
+<p>PostgreSQL is a proven, open standard, and pgvector gives Dayspring its retrieval memory. <code>postgresql_embedded</code> bundles the PostgreSQL programs into the app and starts a private database at launch, so the owner never installs or manages a server. The cost is about 30 to 50 MB more in the bundle, and each PostgreSQL program must be signed inside the app for Apple's notarization. Tauri signs nested programs from the inside out. Phase 0 proves this end to end before anything is built on it.</p>
+<h3>The voice: Kokoro on sherpa-onnx</h3>
+<p>Studio-grade voice models such as Qwen3-TTS and Chatterbox need Python and PyTorch, which cannot be shipped inside a small signed Mac app. sherpa-onnx is a self-contained C++ runtime with an official Rust crate, and Kokoro is a small, well-regarded open voice model. The narration standard still applies: no basic system voices, and the voice is chosen by careful listening, not by a model's label.</p>
+
+<h2>10. Security and privacy</h2>
+<ul>
+<li>No server, no account and no analytics. Dayspring sends nothing about you anywhere.</li>
+<li>The only network traffic is the Bot visiting your own sites, the Third Eye reading public pages with general search words that never contain personal data, the one-time model download (checked against published SHA-256 fingerprints) and signed updates.</li>
+<li>The database listens only on a Unix socket inside Dayspring's folder and refuses network connections.</li>
+<li>Sensitive fields are encrypted with a key held in the Keychain; FileVault encrypts the disk underneath.</li>
+<li>The Bot's guard blocks any control or address that could move money, whatever a recipe says.</li>
+<li>The app uses Apple's hardened runtime and is notarized, so macOS checks it was not altered.</li>
+</ul>
+
+<h2>11. Recommendations</h2>
+<ol>
+<li><strong>Build Dayspring as one signed Tauri 2 app for Apple silicon Macs on macOS 14 or later.</strong> Windows and Linux follow later, because every component chosen also runs there.</li>
+<li><strong>Phase 0 is a proof of the hard parts</strong>, built and measured on an 8 GB and a 16 GB Mac: embedded PostgreSQL with pgvector signed and notarized; llama.cpp with Qwen3 producing a checked opening; Kokoro speaking it; one Bot recipe reading a test website in its own cookie store. The published memory and speed figures replace the estimates above.</li>
+<li><strong>Models download once, on first launch</strong>, from Dayspring's own release page, each checked against its fingerprint. An "offline installer" with the models included is also published.</li>
+<li><strong>Release the source under Apache-2.0</strong>, matching its components, so anyone can use, study and improve it freely.</li>
+<li><strong>Every decision is a ZEN decision table from the first line of code.</strong> A decision written as an <code>if</code> in Rust or asked of the model is a defect. The tables ship with the app, and tests run each table against fixed examples.</li>
+<li><strong>Include the Third Eye from the start, in a small form:</strong> in Phase 0 it watches one bank's public notices page and one official scam-warning feed. That proves the separation from the Bot and the personal-data check on search words before it grows.</li>
+<li><strong>Update the requirements</strong> (draft 3) to match this document: the app runs on the owner's Mac, passwords live in the Keychain, the Bot runs on WebKit, and the Third Eye is its own part.</li>
+</ol>
+
+<h2>12. Sources</h2>
+<ul class="src">
+<li>Tauri: <a href="https://v2.tauri.app/distribute/sign/macos/">macOS code signing and notarization</a>; <a href="https://v2.tauri.app/release/tauri-runtime-wry/v2.3.0/">data_store_identifier on macOS (tauri-runtime-wry 2.3.0)</a>; <a href="https://docs.rs/crate/tauri-bundler/2.9.1/source/src/bundle/macos/app.rs">bundler signs nested binaries inside-out</a></li>
+<li>Apple: <a href="https://developer.apple.com/documentation/servicemanagement/smappservice">SMAppService (macOS 13+)</a>; <a href="https://developer.apple.com/tutorials/data/documentation/security/resolving-common-notarization-issues.md">resolving notarization issues</a>; <a href="https://www.apple.com/newsroom/2025/09/apples-foundation-models-framework-unlocks-new-intelligent-app-experiences/">Foundation Models framework</a></li>
+<li>llama.cpp in Rust: <a href="https://docs.rs/crate/llama-cpp-2/latest">llama-cpp-2 crate</a> (Metal on Apple silicon)</li>
+<li>Voice: <a href="https://docs.rs/sherpa-onnx/">sherpa-onnx Rust bindings</a>; <a href="https://k2-fsa.github.io/sherpa/onnx/tts/all/English/kokoro-en-v0_19.html">sherpa-onnx Kokoro model and Rust example</a></li>
+<li>Storage: <a href="https://github.com/theseus-rs/postgresql-embedded">postgresql_embedded</a>; <a href="https://docs.rs/crate/pg-embed/latest">pg-embed (installing pgvector into an embedded server)</a>; <a href="https://docs.rs/crate/pgvector/latest">pgvector Rust client</a></li>
+<li>Rules: <a href="https://github.com/gorules/zen">ZEN Engine (GoRules, MIT)</a>; <a href="https://docs.gorules.io/learn/getting-started/what-is-gorules">GoRules documentation</a>; <a href="https://github.com/dsntk/dsntk-rs">Decision Toolkit (DMN in Rust)</a>; <a href="https://github.com/knowsys/nemo">Nemo</a> and <a href="https://s-arash.github.io/ascent/cc22main-p95-seamless-deductive-inference-via-macros.pdf">Ascent</a> (Datalog in Rust)</li>
+<li>Earlier prototypes that informed this design: a Rust browser-automation engine (Firefox + WebDriver BiDi, recipes and a read-only guard) and a Rust finance reader (OFX statements, envelope encryption).</li>
+</ul>
+
+<footer>Dayspring architecture, draft 1 · 2 December 2026 · Source: the Dayspring repository, docs/architecture.html</footer>
+</main>
+</body>
+</html>

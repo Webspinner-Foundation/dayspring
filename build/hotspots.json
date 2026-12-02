@@ -1,0 +1,424 @@
+{
+ "scenes": [
+  {
+   "id": "room",
+   "image": "assets/scenes/room.jpg",
+   "title": "One Mac, at home",
+   "spots": [
+    {
+     "id": "mac",
+     "x": 50,
+     "y": 72,
+     "label": "Your Mac",
+     "about": "The physical infrastructure: one Mac with Apple silicon (M1 or later), 16 GB recommended (8 GB with the smaller model), ~10 GB free; everything runs here",
+     "kicker": "One Mac",
+     "title": "Apple silicon, at home",
+     "body": "<p>Dayspring runs entirely on a Mac with Apple silicon (M1 or later) and macOS 14 Sonoma or later. You need about 10 GB of free storage and an ordinary home internet connection.</p><p>Sixteen gigabytes of unified memory is recommended. On an 8 GB Mac, Dayspring uses the smaller Qwen3 1.7B language model instead of the default Qwen3 4B.</p><ul><li>All inference runs locally through Metal on the Apple silicon GPU.</li><li>Models, embeddings, database, and saved page evidence live in ~/Library/Application Support/Dayspring.</li><li>Secrets live in the macOS Keychain and are unlocked with Touch ID.</li><li>FileVault is checked before personal data is stored.</li></ul>",
+     "sources": [
+      {
+       "title": "Apple: Mac computers with Apple silicon",
+       "url": "https://support.apple.com/en-us/116943"
+      },
+      {
+       "title": "llama.cpp (Metal on Apple silicon)",
+       "url": "https://github.com/ggml-org/llama.cpp"
+      },
+      {
+       "title": "Apple: Keychain Services",
+       "url": "https://developer.apple.com/documentation/security/keychain-services"
+      }
+     ]
+    },
+    {
+     "id": "router",
+     "x": 82,
+     "y": 79,
+     "label": "Home internet",
+     "about": "The only network path; used only to reach your own institutions' websites (the Bot), the public web (the Third Eye) and signed updates; HTTPS; nothing about you is sent",
+     "kicker": "One network path",
+     "title": "Home internet, read only",
+     "body": "<p>Dayspring uses your home internet only to reach your own institutions through the Bot, to read public pages through the Third Eye, and to receive signed updates.</p><p>The connection is HTTPS. Nothing about you is sent, no inbound port is opened, and no Dayspring server exists.</p><ul><li>Network traffic is limited to your sites, public web pages, the one-time model download, and signed updates.</li><li>Saved page evidence stays in the app store on your Mac.</li><li>Search words sent by the Third Eye are general topics only.</li></ul>",
+     "sources": [
+      {
+       "title": "Tauri: data_store_identifier on macOS (tauri-runtime-wry 2.3.0)",
+       "url": "https://v2.tauri.app/release/tauri-runtime-wry/v2.3.0/"
+      },
+      {
+       "title": "Tauri 2: Updater plugin (signed updates)",
+       "url": "https://v2.tauri.app/plugin/updater/"
+      }
+     ]
+    },
+    {
+     "id": "lantern",
+     "x": 73,
+     "y": 55,
+     "label": "The Keeper",
+     "about": "Overnight helper registered as a login item (SMAppService); runs with the window closed; reads overnight activity so the morning is ready",
+     "kicker": "Overnight helper",
+     "title": "The Keeper",
+     "body": "<p>The Keeper is registered as a login item with SMAppService, so it can run overnight with the Dayspring window closed.</p><p>It wakes at the time you set, drives the overnight checks, and makes the opening ready before you open the window. If the Mac is asleep, it starts as soon as the Mac wakes.</p>",
+     "sources": [
+      {
+       "title": "Apple: SMAppService",
+       "url": "https://developer.apple.com/documentation/servicemanagement/smappservice"
+      }
+     ]
+    },
+    {
+     "id": "tea",
+     "x": 70,
+     "y": 81,
+     "label": "The opening",
+     "about": "Gratitude first: three true blessings, a reading, your own blessing; then something to tend, mindful work and the Pause",
+     "kicker": "Gratitude first",
+     "title": "The opening",
+     "body": "<p>Dayspring opens with gratitude, not business: the date and sunrise, three true blessings from your own life, and a short reading you choose.</p><p>You are invited to name one blessing yourself, spoken or typed, and it is kept in your private gratitude journal. Only then does Dayspring offer one calm sentence about the day.</p><ul><li>Blessings come from kind messages, finished tasks, help given, and provision that arrived.</li><li>The default reading is the Psalms from the public-domain World English Bible.</li><li>Everything in your care appears only after you choose Begin.</li></ul>",
+     "sources": [
+      {
+       "title": "Emmons & McCullough (2003), Counting blessings versus burdens",
+       "url": "https://doi.org/10.1037/0022-3514.84.2.377"
+      },
+      {
+       "title": "Seligman et al. (2005), Positive psychology progress",
+       "url": "https://doi.org/10.1037/0003-066X.60.5.410"
+      },
+      {
+       "title": "World English Bible (public domain)",
+       "url": "https://ebible.org/web/"
+      }
+     ]
+    },
+    {
+     "id": "window",
+     "x": 50,
+     "y": 25,
+     "label": "The dawn-lake window",
+     "about": "The interface: Tauri 2 window on the system WebKit, dawn-lake picture, dusk glass panels; calm by design",
+     "kicker": "Calm by design",
+     "title": "The dawn-lake window",
+     "body": "<p>The interface is a Tauri 2 window drawn by the system WebKit view. Its background is the misty mountain lake at dawn, with dusk glass panels, cream text, and lantern amber accents.</p><p>During a Pause, the screen shows only the picture, the words being spoken, and a slow breathing light below the picture. Controls sit in a bar beneath it, never over it.</p>",
+     "sources": [
+      {
+       "title": "Tauri 2 documentation",
+       "url": "https://v2.tauri.app/"
+      },
+      {
+       "title": "Apple: WKWebView",
+       "url": "https://developer.apple.com/documentation/webkit/wkwebview"
+      }
+     ]
+    }
+   ],
+   "alt": "A quiet study at dawn: an open laptop on a walnut desk before a window onto a misty mountain lake, stone lanterns glowing, a cup of tea steaming, a small router on the desk.",
+   "caption": "Everything Dayspring needs lives on one Mac at home."
+  },
+  {
+   "id": "layers",
+   "image": "assets/scenes/layers.jpg",
+   "title": "Four layers, one app",
+   "spots": [
+    {
+     "id": "physical",
+     "x": 67,
+     "y": 64,
+     "label": "Physical",
+     "about": "Apple silicon CPU+GPU, unified memory, SSD, mic and speakers, home internet",
+     "kicker": "Physical layer",
+     "title": "Ordinary Mac hardware",
+     "body": "<p>The physical layer is an ordinary Mac with Apple silicon: CPU and GPU, unified memory, SSD, microphone, speakers, and home internet.</p><p>Dayspring runs language and embedding models on the Mac's GPU through Metal, and uses Core Audio for speech. No separate server or extra hardware is required.</p>",
+     "sources": [
+      {
+       "title": "Apple: Mac computers with Apple silicon",
+       "url": "https://support.apple.com/en-us/116943"
+      },
+      {
+       "title": "llama.cpp (Metal on Apple silicon)",
+       "url": "https://github.com/ggml-org/llama.cpp"
+      }
+     ]
+    },
+    {
+     "id": "system",
+     "x": 34,
+     "y": 54,
+     "label": "System software",
+     "about": "macOS 14+: WebKit, Metal, Keychain, FileVault, login items, Core Audio — all included with the Mac",
+     "kicker": "System software",
+     "title": "Included with macOS",
+     "body": "<p>Dayspring requires macOS 14 Sonoma or later. The system software it relies on is included with the Mac: WebKit, Metal, Keychain, FileVault, login items, and Core Audio.</p><p>macOS 14 is needed so each institution the Bot visits can have its own separate cookie store through Tauri's data_store_identifier.</p>",
+     "sources": [
+      {
+       "title": "Apple: WKWebsiteDataStore(forIdentifier:)",
+       "url": "https://developer.apple.com/documentation/webkit/wkwebsitedatastore/init(foridentifier:)"
+      },
+      {
+       "title": "Apple: SMAppService",
+       "url": "https://developer.apple.com/documentation/servicemanagement/smappservice"
+      },
+      {
+       "title": "Apple: Protect data on your Mac with FileVault",
+       "url": "https://support.apple.com/guide/mac-help/protect-data-on-your-mac-with-filevault-mh11785/mac"
+      }
+     ]
+    },
+    {
+     "id": "app",
+     "x": 69,
+     "y": 45,
+     "label": "Inside the app",
+     "about": "One signed Tauri 2 bundle in Rust: Rules (ZEN), Mind (llama.cpp + Qwen3, language only), Voice (sherpa-onnx: Kokoro, Whisper), Store (embedded PostgreSQL + pgvector, Unix socket), the Bot, the Third Eye, the Keeper, the Dayspring window",
+     "kicker": "Inside the app",
+     "title": "One signed Tauri 2 bundle",
+     "body": "<p>Dayspring is one signed Tauri 2 bundle written in Rust. Its parts are Rules (ZEN Engine), Mind (llama.cpp + Qwen3), Voice (sherpa-onnx), Store (embedded PostgreSQL + pgvector), the Bot, the Third Eye, the Keeper, and the Dayspring window.</p><p>The database listens only on a Unix socket inside Dayspring's folder. The app is signed with a Developer ID and notarized by Apple.</p><ul><li>ZEN Engine decision tables make every rule decision.</li><li>Qwen3 handles language only; facts are filled by code.</li><li>Kokoro speaks and Whisper listens, fully offline.</li></ul>",
+     "sources": [
+      {
+       "title": "Tauri 2 documentation",
+       "url": "https://v2.tauri.app/"
+      },
+      {
+       "title": "GoRules ZEN Engine (MIT)",
+       "url": "https://github.com/gorules/zen"
+      },
+      {
+       "title": "postgresql_embedded",
+       "url": "https://github.com/theseus-rs/postgresql-embedded"
+      },
+      {
+       "title": "sherpa-onnx",
+       "url": "https://k2-fsa.github.io/sherpa/onnx/"
+      }
+     ]
+    },
+    {
+     "id": "rules",
+     "x": 45,
+     "y": 42,
+     "label": "The rules engine",
+     "about": "ZEN Engine decision tables decide every step; the model only reads and writes words; facts filled by code; deterministic checker",
+     "kicker": "Procedure first",
+     "title": "ZEN Engine rules",
+     "body": "<p>Every decision is made by the ZEN Engine or by plain Rust procedures, not by an if buried in code or by the model. ZEN Engine evaluates decision tables, expressions, and decision graphs from JSON rule documents.</p><p>The language model reads words and writes words, returning schema-checked output. A deterministic checker then reviews every sentence for forbidden words and exact numbers and dates.</p>",
+     "sources": [
+      {
+       "title": "GoRules ZEN Engine (MIT)",
+       "url": "https://github.com/gorules/zen"
+      }
+     ]
+    },
+    {
+     "id": "outside",
+     "x": 60,
+     "y": 28,
+     "label": "The outside world",
+     "about": "Read only, over HTTPS: your mailbox, bank and card sites (signed in, via the Bot), the public web (Third Eye, never signed in), signed updates",
+     "kicker": "Read-only outside",
+     "title": "Two paths out",
+     "body": "<p>The outside world is reached only over HTTPS, and only to read. The Bot visits your own mailbox, bank, and card sites, signed in as you. The Third Eye reads the public web, never signed in.</p><p>Signed updates are accepted only through the Tauri updater, and the one-time model download is checked against published SHA-256 fingerprints.</p>",
+     "sources": [
+      {
+       "title": "Tauri: data_store_identifier on macOS (tauri-runtime-wry 2.3.0)",
+       "url": "https://v2.tauri.app/release/tauri-runtime-wry/v2.3.0/"
+      },
+      {
+       "title": "Tauri 2: Updater plugin (signed updates)",
+       "url": "https://v2.tauri.app/plugin/updater/"
+      }
+     ]
+    }
+   ],
+   "alt": "Four floating panes of glowing glass above an open laptop, sage at the bottom, lavender, amber with small glowing tiles, and rose at the top, joined by threads of light.",
+   "caption": "From the bottom: the Mac itself, the system software, the parts inside the app, and the outside world."
+  },
+  {
+   "id": "outside",
+   "image": "assets/scenes/outside.jpg",
+   "title": "Two ways out, both read-only",
+   "spots": [
+    {
+     "id": "doors",
+     "x": 18,
+     "y": 58,
+     "label": "Your institutions",
+     "about": "The Bot opens each of your own sites in its own WebKit window with a separate cookie store per site (data_store_identifier); one locked door each",
+     "kicker": "One locked door each",
+     "title": "Separate site windows",
+     "body": "<p>The Bot opens each of your own sites in its own WebKit window. Each site gets a separate cookie store through Tauri's data_store_identifier, so one sign-in cannot see another.</p><p>The separate stores live in the app's own macOS data and are protected by FileVault. One read cannot cross into another institution.</p>",
+     "sources": [
+      {
+       "title": "Apple: WKWebsiteDataStore(forIdentifier:)",
+       "url": "https://developer.apple.com/documentation/webkit/wkwebsitedatastore/init(foridentifier:)"
+      },
+      {
+       "title": "Tauri: data_store_identifier on macOS (tauri-runtime-wry 2.3.0)",
+       "url": "https://v2.tauri.app/release/tauri-runtime-wry/v2.3.0/"
+      }
+     ]
+    },
+    {
+     "id": "bot-beam",
+     "x": 38,
+     "y": 53,
+     "label": "The Bot",
+     "about": "Recipes as data; address allowlist; read-only guard blocks any control that could move money; passwords from Keychain at sign-in, held in memory only; saved page evidence; OFX/QFX/CSV statements read in-app",
+     "kicker": "The Bot",
+     "title": "Read-only, by recipe",
+     "body": "<p>The Bot follows recipes that are data, not code: allowed addresses, page landmarks, selectors, and which values to read. It visits each institution once a night at an ordinary human pace.</p><p>A read-only guard blocks any control whose wording or address would move money, whatever the recipe says. Passwords come from your macOS Keychain at sign-in, are held in memory only, and are never written to disk, logs, or page evidence.</p><ul><li>Page text and a picture of each page are saved as evidence.</li><li>Statements in OFX/QFX/CSV are read by the built-in statement reader.</li><li>No email API is used; mail is read in the mailbox's own window.</li></ul>",
+     "sources": [
+      {
+       "title": "Apple: WKWebsiteDataStore(forIdentifier:)",
+       "url": "https://developer.apple.com/documentation/webkit/wkwebsitedatastore/init(foridentifier:)"
+      },
+      {
+       "title": "Apple: Keychain Services",
+       "url": "https://developer.apple.com/documentation/security/keychain-services"
+      }
+     ]
+    },
+    {
+     "id": "library",
+     "x": 76,
+     "y": 40,
+     "label": "The public web",
+     "about": "What the Third Eye reads: official notices, rate changes, scam warnings, rules; trusted sources first",
+     "kicker": "Public sources",
+     "title": "Official pages first",
+     "body": "<p>The Third Eye reads public pages only: official notices, rate changes, scam warnings, and rules that touch your accounts or day.</p><p>It trusts official and primary sources first. Each source carries a trust level in its recipe, and lower-trust pages may corroborate a finding but never stand alone.</p>",
+     "sources": [
+      {
+       "title": "FTC ReportFraud (an example of an official source on scams)",
+       "url": "https://reportfraud.ftc.gov/"
+      },
+      {
+       "title": "Consumer Financial Protection Bureau (an example of an official source)",
+       "url": "https://www.consumerfinance.gov/"
+      }
+     ]
+    },
+    {
+     "id": "eye-beam",
+     "x": 70,
+     "y": 57,
+     "label": "The Third Eye's path",
+     "about": "Never signed in; a separate cleared WebKit store; search words checked so they never contain personal data; every finding cited with link and date",
+     "kicker": "Never signed in",
+     "title": "The Third Eye's path",
+     "body": "<p>The Third Eye uses its own WebKit windows with a separate, empty cookie store that is cleared after every visit. It never signs in and never fills in a form.</p><p>Search words are general topics built by code. The checker blocks any search words that contain your name, address, account details, or mail contents.</p>",
+     "sources": [
+      {
+       "title": "Apple: WKWebsiteDataStore(forIdentifier:)",
+       "url": "https://developer.apple.com/documentation/webkit/wkwebsitedatastore/init(foridentifier:)"
+      }
+     ]
+    },
+    {
+     "id": "laptop",
+     "x": 50,
+     "y": 80,
+     "label": "Nothing leaves",
+     "about": "No cloud AI, no telemetry, no APIs, no paid services; personal data stays in the encrypted store on this Mac",
+     "kicker": "Nothing leaves",
+     "title": "Encrypted on your Mac",
+     "body": "<p>No cloud AI, no telemetry, no APIs, and no paid services are used. Personal data stays in the app's encrypted store on your Mac.</p><p>Sensitive fields are encrypted at rest, with the key held in the macOS Keychain. The database listens only on a Unix socket inside Dayspring's folder and refuses network connections.</p>",
+     "sources": [
+      {
+       "title": "postgresql_embedded",
+       "url": "https://github.com/theseus-rs/postgresql-embedded"
+      },
+      {
+       "title": "RustCrypto chacha20poly1305",
+       "url": "https://crates.io/crates/chacha20poly1305"
+      },
+      {
+       "title": "Apple: Keychain Services",
+       "url": "https://developer.apple.com/documentation/security/keychain-services"
+      }
+     ]
+    }
+   ],
+   "alt": "Seen from behind a laptop at a dawn window: a golden beam to three lit doorways with brass locks on the near shore, and a lavender beam to a distant lit city across a misty lake.",
+   "caption": "The Bot goes to your own institutions; the Third Eye goes to the public web. Neither can move money or send anything about you."
+  },
+  {
+   "id": "third-eye",
+   "image": "assets/scenes/third-eye.jpg",
+   "title": "The Third Eye",
+   "spots": [
+    {
+     "id": "telescope",
+     "x": 50,
+     "y": 47,
+     "label": "How it reads",
+     "about": "Fetches public pages, extracts text, model summarises language only, rules decide relevance and whether to mention it",
+     "kicker": "How it reads",
+     "title": "Fetch, extract, summarise",
+     "body": "<p>The Third Eye fetches public pages, extracts text, and passes the text to the local Mind. The Mind summarises language only; it never invents facts or decides relevance.</p><p>ZEN Engine decision tables decide whether a finding reaches you: the source must be trusted, the date recent, and the finding must matter to something in your Store.</p>",
+     "sources": [
+      {
+       "title": "GoRules ZEN Engine (MIT)",
+       "url": "https://github.com/gorules/zen"
+      },
+      {
+       "title": "llama.cpp (Metal on Apple silicon)",
+       "url": "https://github.com/ggml-org/llama.cpp"
+      }
+     ]
+    },
+    {
+     "id": "library",
+     "x": 72,
+     "y": 36,
+     "label": "What it watches",
+     "about": "Trusted, official sources first: regulators, your institutions' public notices, consumer-protection scam alerts",
+     "kicker": "What it watches",
+     "title": "Official sources first",
+     "body": "<p>The Third Eye watches trusted, official sources first: regulators, your institutions' public notices, and consumer-protection scam alerts.</p><p>It also watches sunrise, weather, and air quality for your town; holidays and closures that move due dates; official instructions for forms you are tending; and new public-domain readings after the library checks in the requirements.</p>",
+     "sources": [
+      {
+       "title": "FTC ReportFraud (an example of an official source on scams)",
+       "url": "https://reportfraud.ftc.gov/"
+      },
+      {
+       "title": "Consumer Financial Protection Bureau (an example of an official source)",
+       "url": "https://www.consumerfinance.gov/"
+      }
+     ]
+    },
+    {
+     "id": "lantern",
+     "x": 16,
+     "y": 63,
+     "label": "How it speaks",
+     "about": "Gently, as a blessing or a calm note; every finding cited with link and date and saved for you to check",
+     "kicker": "How it speaks",
+     "title": "Gentle, sourced findings",
+     "body": "<p>Findings arrive in Dayspring's own voice, as blessings or as something to tend, never as news alerts. The wording is calm and exact.</p><p>Every finding keeps its link, the date it was read, and a saved copy of the page. You can open any statement to see where it came from.</p>",
+     "sources": [
+      {
+       "title": "sherpa-onnx: Kokoro text-to-speech",
+       "url": "https://k2-fsa.github.io/sherpa/onnx/tts/all/English/kokoro-en-v0_19.html"
+      }
+     ]
+    },
+    {
+     "id": "laptop",
+     "x": 30,
+     "y": 80,
+     "label": "What it never does",
+     "about": "Never signs in, never sends personal words in searches, never acts on your accounts",
+     "kicker": "What it never does",
+     "title": "Never signed in, never acts",
+     "body": "<p>The Third Eye never signs in, never fills in a form, and never carries a cookie from your accounts. It never sends personal words in any search.</p><p>It never acts on your accounts and never claims more than its sources say. Its value is breadth and patience, not authority beyond sources.</p>",
+     "sources": [
+      {
+       "title": "Apple: WKWebsiteDataStore(forIdentifier:)",
+       "url": "https://developer.apple.com/documentation/webkit/wkwebsitedatastore/init(foridentifier:)"
+      }
+     ]
+    }
+   ],
+   "alt": "A brass telescope on a tripod beside a laptop and a glowing stone lantern at an open window, looking across a misty lake to a large building of lit windows.",
+   "caption": "The Third Eye reads the public web so you don't have to, and shows where every finding came from."
+  }
+ ]
+}

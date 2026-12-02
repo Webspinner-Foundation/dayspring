@@ -1,0 +1,14 @@
+<section id="public">
+<h2>Part 6 — The public face: GitHub and webspinner.com/dayspring</h2>
+<p>Dayspring is shared with the world. Its private workshop and its public face are kept apart. The private repository may hold real data while you build and test. The public repository and the public website never do.</p>
+<ul class="reqs">
+<li><span class="req">PUB-1</span> <span class="must">Must</span> have a public GitHub repository holding the source code, the build instructions and the documentation in Markdown. GitHub is the home of the code.</li>
+<li><span class="req">PUB-2</span> <span class="must">Must</span> have a public website at <code>webspinner.com/dayspring/</code> about this project only: the design SPA with its interactive pictures, the architecture, the requirements, the journal and releases. It adds the visuals GitHub cannot show and links both ways with the repository. A GitHub Wiki is not used for this, because wikis hold Markdown pages only and cannot run a page's scripts<sup><a href="#ref-gh-wiki">[GH-W]</a></sup>.</li>
+<li><span class="req">PUB-3</span> <span class="must">Must</span> update the public repository and website only at a milestone that the owner authorizes, each time. An authorization covers one release and nothing after it.</li>
+<li><span class="req">PUB-4</span> <span class="must">Must</span> build every public release from an <strong>export allowlist</strong> (a list of files and folders that may be published), never by mirroring the private repository. Anything not on the list stays private. The public history starts clean, so no private commit is ever carried over.</li>
+<li><span class="req">PUB-5</span> <span class="must">Must</span> pass a <strong>redaction gate</strong> before anything is published: (a) a secret scan of every file and the whole public history with gitleaks (MIT)<sup><a href="#ref-gitleaks">[GL]</a></sup>, with zero findings; (b) a scan for personal and confidential data (names, addresses, account and card numbers, e-mail addresses, institution names tied to the owner, host names and internal addresses of the owner's machines) from a rule list kept as data; (c) a review of every published page and picture by eye. Any finding stops the release.</li>
+<li><span class="req">PUB-6</span> <span class="must">Must</span> show only made-up examples in public screenshots, sample data, tests and documentation. Real data never appears, even blurred.</li>
+<li><span class="req">PUB-7</span> <span class="must">Must not</span> name the owner, the owner's banks or card issuers, or the owner's machines on the public site or in the public repository.</li>
+<li><span class="req">PUB-8</span> <span class="must">Must</span> keep each release reproducible: the release notes name the private commit it was exported from (kept in the private record), the allowlist version, the scan results and the date of the owner's authorization.</li>
+</ul>
+</section>

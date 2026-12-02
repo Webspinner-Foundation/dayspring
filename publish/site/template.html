@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dayspring — a gratitude-first companion</title>
+<meta name="description" content="Dayspring is a gratitude-first companion for your mornings and days: blessings, mindful work one thing at a time, meditation breaks, and quiet read-only care of mail, accounts and cards. Private by design, open to read.">
+<link rel="canonical" href="https://webspinner.com/dayspring/">
+
+<!-- Open Graph -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Webspinner">
+<meta property="og:title" content="Dayspring — a gratitude-first companion">
+<meta property="og:description" content="A gratitude-first companion for your mornings and days. Blessings, not business; mindful work one thing at a time; quiet, private, read-only care of mail, accounts and cards.">
+<meta property="og:url" content="https://webspinner.com/dayspring/">
+<meta property="og:image" content="https://webspinner.com/dayspring/assets/background.jpg">
+<meta property="og:image:alt" content="A misty mountain lake at dawn">
+
+<!-- Twitter -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Dayspring — a gratitude-first companion">
+<meta name="twitter:description" content="A gratitude-first companion for your mornings and days. Private by design, open to read.">
+<meta name="twitter:image" content="https://webspinner.com/dayspring/assets/background.jpg">
+<meta name="twitter:image:alt" content="A misty mountain lake at dawn">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --cream: #f3ead8;
+    --cream-soft: rgba(243, 234, 216, 0.78);
+    --cream-faint: rgba(243, 234, 216, 0.55);
+    --amber: #e8a948;
+    --amber-soft: rgba(232, 169, 72, 0.16);
+    --dusk: rgba(18, 22, 30, 0.55);
+    --dusk-strong: rgba(14, 17, 24, 0.72);
+    --line: rgba(243, 234, 216, 0.14);
+    --serif: "Newsreader", Georgia, "Times New Roman", serif;
+    --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    --gutter: 16px;
+    --radius: 18px;
+    --maxw: 1080px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: 1.125rem;
+    line-height: 1.7;
+    color: var(--cream);
+    background-color: #0d1016;
+    background-image:
+      linear-gradient(180deg, rgba(10, 13, 19, 0.55) 0%, rgba(10, 13, 19, 0.82) 55%, #0d1016 100%),
+      url("assets/background.jpg");
+    background-size: cover;
+    background-position: center top;
+    background-repeat: no-repeat;
+    background-attachment: scroll;
+    overflow-x: hidden;
+  }
+
+  @media (min-width: 900px) {
+    body { background-attachment: fixed; }
+  }
+  /* Phones: a body background with "cover" is scaled to the whole (very tall) page and turns to a smear,
+     so the picture belongs to the hero alone, sized to the screen. */
+  @media (max-width: 899px) {
+    body { background-image: none; }
+    .hero {
+      background-image:
+        linear-gradient(180deg, rgba(10, 13, 19, 0.35) 0%, rgba(10, 13, 19, 0.75) 70%, #0d1016 100%),
+        url("assets/background.jpg");
+      background-size: cover;
+      background-position: 30% center;
+      background-repeat: no-repeat;
+    }
+  }
+
+  img, svg { max-width: 100%; }
+  h1, h2, h3, h4 { font-family: var(--serif); font-weight: 500; }  /* webspinner.com brand: Newsreader 500 */
+
+  a { color: var(--amber); text-decoration: none; }
+  a:hover, a:focus { text-decoration: underline; text-underline-offset: 3px; }
+
+  :focus-visible {
+    outline: 2px solid var(--amber);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: var(--maxw);
+    margin: 0 auto;
+    padding-left: var(--gutter);
+    padding-right: var(--gutter);
+  }
+
+  /* ---------- Hero ---------- */
+
+  .hero {
+    position: relative;
+    min-height: 88vh;
+    display: flex;
+    align-items: center;
+    padding: 96px 0 72px;
+  }
+
+  .hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(8, 11, 16, 0.15) 0%, rgba(8, 11, 16, 0.55) 70%, #0d1016 100%);
+    pointer-events: none;
+  }
+
+  .hero .wrap { position: relative; z-index: 1; }
+
+  .hero h1 {
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: clamp(3.25rem, 12vw, 6.5rem);
+    line-height: 1.02;
+    letter-spacing: 0.01em;
+    margin: 0 0 0.35em;
+    color: var(--cream);
+    text-shadow: 0 2px 30px rgba(0, 0, 0, 0.45);
+  }
+
+  .hero .tagline {
+    font-family: var(--serif);
+    font-size: clamp(1.35rem, 4.2vw, 2rem);
+    line-height: 1.35;
+    color: var(--cream-soft);
+    max-width: 22ch;
+    margin: 0 0 2.25rem;
+  }
+
+  .hero .rule {
+    width: 64px;
+    height: 2px;
+    background: var(--amber);
+    border: 0;
+    margin: 0 0 2rem;
+    opacity: 0.9;
+  }
+
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+
+  .btn {
+    display: inline-block;
+    font-family: var(--sans);
+    font-size: 1.0625rem;
+    font-weight: 500;
+    line-height: 1.2;
+    padding: 15px 26px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, transform 0.25s ease;
+  }
+
+  .btn:hover, .btn:focus { text-decoration: none; transform: translateY(-1px); }
+
+  .btn-primary {
+    background: var(--amber);
+    color: #1a1206;
+    border-color: var(--amber);
+  }
+  .btn-primary:hover, .btn-primary:focus { background: #f0b862; border-color: #f0b862; }
+
+  .btn-ghost {
+    background: rgba(243, 234, 216, 0.06);
+    color: var(--cream);
+    border-color: rgba(243, 234, 216, 0.35);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  .btn-ghost:hover, .btn-ghost:focus { border-color: var(--amber); color: var(--amber); }
+
+  /* ---------- Sections ---------- */
+
+  section.block {
+    padding: 72px 0;
+  }
+
+  .eyebrow {
+    font-family: var(--sans);
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin: 0 0 0.75rem;
+  }
+
+  h2 {
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: clamp(2rem, 6vw, 3rem);
+    line-height: 1.15;
+    margin: 0 0 1.5rem;
+    color: var(--cream);
+  }
+
+  .lede {
+    font-size: 1.125rem;
+    color: var(--cream-soft);
+    max-width: 62ch;
+    margin: 0 0 2.5rem;
+  }
+
+  /* ---------- Glass panels ---------- */
+
+  .glass {
+    background: var(--dusk);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    backdrop-filter: blur(14px) saturate(120%);
+    -webkit-backdrop-filter: blur(14px) saturate(120%);
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.28);
+  }
+
+  /* ---------- Cards ---------- */
+
+  .cards {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  @media (min-width: 760px) {
+    .cards { grid-template-columns: repeat(3, 1fr); }
+  }
+
+  .card {
+    padding: 28px 26px 30px;
+  }
+
+  .card h3 {
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: 1.6rem;
+    line-height: 1.2;
+    margin: 0 0 0.6rem;
+    color: var(--cream);
+  }
+
+  .card p {
+    margin: 0;
+    color: var(--cream-soft);
+    font-size: 1.0625rem;
+  }
+
+  .card .mark {
+    display: block;
+    width: 34px;
+    height: 2px;
+    background: var(--amber);
+    margin: 0 0 18px;
+    opacity: 0.85;
+  }
+
+  /* ---------- Private by design ---------- */
+
+  .points {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  @media (min-width: 760px) {
+    .points { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  .point {
+    display: flex;
+    gap: 18px;
+    align-items: flex-start;
+    padding: 26px 24px;
+  }
+
+  .point .icon {
+    flex: 0 0 auto;
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    background: var(--amber-soft);
+    border: 1px solid rgba(232, 169, 72, 0.35);
+    color: var(--amber);
+  }
+
+  .point .icon svg { width: 24px; height: 24px; display: block; }
+
+  .point h3 {
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: 1.45rem;
+    line-height: 1.25;
+    margin: 0 0 0.35rem;
+    color: var(--cream);
+  }
+
+  .point p {
+    margin: 0;
+    color: var(--cream-soft);
+    font-size: 1.0625rem;
+  }
+
+  /* ---------- Explore the design ---------- */
+
+  .explore {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  @media (min-width: 760px) {
+    .explore { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  .explore a.doc {
+    display: block;
+    padding: 30px 28px;
+    color: var(--cream);
+    transition: border-color 0.25s ease, transform 0.25s ease, background-color 0.25s ease;
+  }
+
+  .explore a.doc:hover, .explore a.doc:focus {
+    text-decoration: none;
+    border-color: rgba(232, 169, 72, 0.55);
+    transform: translateY(-2px);
+  }
+
+  .explore .doc .kicker {
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin: 0 0 0.5rem;
+  }
+
+  .explore .doc h3 {
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: 1.75rem;
+    line-height: 1.2;
+    margin: 0 0 0.5rem;
+  }
+
+  .explore .doc p {
+    margin: 0;
+    color: var(--cream-soft);
+    font-size: 1.0625rem;
+  }
+
+  .explore .doc .go {
+    display: inline-block;
+    margin-top: 1rem;
+    color: var(--amber);
+    font-weight: 500;
+  }
+
+  /* ---------- Journal ---------- */
+
+  #journal { padding-top: 72px; }
+
+  .journal-panel {
+    padding: 34px 26px 40px;
+  }
+
+  @media (min-width: 760px) {
+    .journal-panel { padding: 48px 52px 56px; }
+  }
+
+  .journal-body { max-width: 72ch; }
+
+  .journal-body h1 { display: none; }
+
+  .journal-body h2 {
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: clamp(1.75rem, 5vw, 2.35rem);
+    line-height: 1.2;
+    color: var(--amber);
+    margin: 2.5rem 0 0.9rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .journal-body h2:first-of-type { margin-top: 0; padding-top: 0; border-top: 0; }
+
+  .journal-body h3 {
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    color: var(--amber);
+    margin: 2rem 0 0.6rem;
+  }
+
+  .journal-body h4 {
+    font-family: var(--sans);
+    font-weight: 600;
+    font-size: 1.0625rem;
+    letter-spacing: 0.04em;
+    color: var(--cream);
+    margin: 1.75rem 0 0.5rem;
+  }
+
+  .journal-body p {
+    margin: 0 0 1.15rem;
+    color: var(--cream-soft);
+  }
+
+  .journal-body ul,
+  .journal-body ol {
+    margin: 0 0 1.25rem;
+    padding-left: 1.4em;
+    color: var(--cream-soft);
+  }
+
+  .journal-body li { margin: 0 0 0.5rem; }
+  .journal-body li::marker { color: var(--amber); }
+
+  .journal-body strong {
+    color: var(--cream);
+    font-weight: 600;
+  }
+
+  /* Bold lessons as a subtle callout */
+  .journal-body p.lesson {
+    display: block;
+    padding: 16px 20px;
+    margin: 0 0 1.25rem;
+    background: var(--amber-soft);
+    border-left: 3px solid var(--amber);
+    border-radius: 0 12px 12px 0;
+    color: var(--cream);
+    font-weight: 500;
+  }
+
+  .journal-body blockquote {
+    margin: 0 0 1.25rem;
+    padding: 4px 0 4px 20px;
+    border-left: 2px solid rgba(232, 169, 72, 0.5);
+    color: var(--cream-soft);
+  }
+
+  .journal-body code {
+    font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+    font-size: 0.95em;
+    background: rgba(243, 234, 216, 0.08);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 0.1em 0.4em;
+    color: var(--cream);
+    overflow-wrap: anywhere;
+  }
+
+  .journal-body pre {
+    margin: 0 0 1.25rem;
+    padding: 18px 20px;
+    background: rgba(8, 11, 16, 0.6);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow-x: auto;
+    max-width: 100%;
+  }
+
+  .journal-body pre code {
+    background: none;
+    border: 0;
+    padding: 0;
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+
+  .journal-body hr {
+    border: 0;
+    border-top: 1px solid var(--line);
+    margin: 2rem 0;
+  }
+
+  .journal-body a { overflow-wrap: anywhere; }
+
+  .journal-body table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0 0 1.25rem;
+    font-size: 1rem;
+  }
+
+  .journal-body th,
+  .journal-body td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line);
+    color: var(--cream-soft);
+  }
+
+  .journal-body th { color: var(--cream); font-weight: 600; }
+
+  /* ---------- Footer ---------- */
+
+  footer {
+    padding: 56px 0 64px;
+    border-top: 1px solid var(--line);
+    background: rgba(8, 11, 16, 0.55);
+  }
+
+  footer .updated {
+    font-size: 1rem;
+    color: var(--cream-faint);
+    margin: 0 0 1.25rem;
+  }
+
+  footer nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 22px;
+    margin: 0 0 1.5rem;
+    font-size: 1.0625rem;
+  }
+
+  footer .licence {
+    font-size: 1rem;
+    color: var(--cream-soft);
+    margin: 0 0 1.5rem;
+  }
+
+  footer .made {
+    font-family: var(--serif);
+    font-size: 1.25rem;
+    color: var(--cream-soft);
+    margin: 0;
+    max-width: 46ch;
+  }
+
+  /* ---------- Gentle fade-in on scroll ---------- */
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 0.9s ease, transform 0.9s ease;
+    will-change: opacity, transform;
+  }
+
+  .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .reveal { opacity: 1; transform: none; transition: none; }
+    .btn, .explore a.doc { transition: none; }
+    .btn:hover, .btn:focus, .explore a.doc:hover, .explore a.doc:focus { transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>Dayspring</h1>
+    <hr class="rule">
+    <p class="tagline">A gratitude-first companion for your mornings and days</p>
+    <div class="buttons">
+      <a class="btn btn-primary" href="#journal">Read the journal</a>
+      <a class="btn btn-ghost" href="https://github.com/marxjd/dayspring" rel="noopener">See the code on GitHub</a>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <section class="block" id="blessings" aria-labelledby="blessings-title">
+    <div class="wrap">
+      <p class="eyebrow reveal">The shape of a day</p>
+      <h2 id="blessings-title" class="reveal">Blessings, not business</h2>
+      <p class="lede reveal">Dayspring opens on what is good before it opens on what is due. The work it helps with is quiet, one thing at a time, and the care it gives to the rest is careful and read-only.</p>
+
+      <div class="cards">
+        <article class="card glass reveal">
+          <span class="mark" aria-hidden="true"></span>
+          <h3>Mornings of gratitude</h3>
+          <p>Each day begins with blessings counted, not a dashboard. A calm front page, a gentle pace, and room to breathe before the day asks anything of you.</p>
+        </article>
+
+        <article class="card glass reveal">
+          <span class="mark" aria-hidden="true"></span>
+          <h3>One thing at a time</h3>
+          <p>Mindful work with a single task in view, and meditation breaks offered between them. Nothing competes for attention; the next thing waits its turn.</p>
+        </article>
+
+        <article class="card glass reveal">
+          <span class="mark" aria-hidden="true"></span>
+          <h3>Quiet care</h3>
+          <p>Mail, accounts and cards are looked after read-only, privately, behind that quiet front. Nothing is sent, moved or spent on your behalf.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="private" aria-labelledby="private-title">
+    <div class="wrap">
+      <p class="eyebrow reveal">Privacy</p>
+      <h2 id="private-title" class="reveal">Private by design</h2>
+      <p class="lede reveal">Privacy here is not a setting to switch on. It is the shape of the thing: where it runs, what it can reach, and how it decides.</p>
+
+      <div class="points">
+        <div class="point glass reveal">
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="12" rx="1.5"></rect>
+              <path d="M2 20h20"></path>
+            </svg>
+          </span>
+          <div>
+            <h3>Runs on your own Mac</h3>
+            <p>A self-contained app for Apple silicon. Your journal, your mail and your accounts stay on the machine in front of you.</p>
+          </div>
+        </div>
+
+        <div class="point glass reveal">
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-hidden="true">
+              <path d="M12 3l7 3v5.5c0 4.3-2.9 7.6-7 9.5-4.1-1.9-7-5.2-7-9.5V6l7-3z"></path>
+              <path d="M9 12l2 2 4-4"></path>
+            </svg>
+          </span>
+          <div>
+            <h3>No cloud AI ever sees your data</h3>
+            <p>Only local open-weight models run inside the app. Personal data never leaves the Mac for a cloud service, and never reaches another system.</p>
+          </div>
+        </div>
+
+        <div class="point glass reveal">
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-hidden="true">
+              <path d="M4 5h16"></path>
+              <path d="M4 12h10"></path>
+              <path d="M4 19h13"></path>
+              <circle cx="18" cy="12" r="2"></circle>
+            </svg>
+          </span>
+          <div>
+            <h3>Decisions by readable rules</h3>
+            <p>Every decision is a written rule you can read, not a guess by a model. The model handles language; the rules handle what happens.</p>
+          </div>
+        </div>
+
+        <div class="point glass reveal">
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-hidden="true">
+              <path d="M9 18l-6-6 6-6"></path>
+              <path d="M15 6l6 6-6 6"></path>
+            </svg>
+          </span>
+          <div>
+            <h3>Open to read</h3>
+            <p>Built on open-source parts, with its own code and design published for anyone to read and check. To use, fork or contribute, <a href="https://webspinner.com/book/">ask us</a>.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="design" aria-labelledby="design-title">
+    <div class="wrap">
+      <p class="eyebrow reveal">The documents</p>
+      <h2 id="design-title" class="reveal">Explore the design</h2>
+      <p class="lede reveal">Dayspring is written down before it is built. The architecture and the requirements are kept as living documents, revised as the work teaches.</p>
+
+      <div class="explore">
+        <a class="doc glass reveal" href="architecture.html">
+          <p class="kicker">Architecture</p>
+          <h3>How Dayspring is built</h3>
+          <p>The shape of the app: a self-contained Mac application, local models, an embedded database, and the rules that hold it together.</p>
+          <span class="go">Read the architecture &rarr;</span>
+        </a>
+
+        <a class="doc glass reveal" href="requirements.html">
+          <p class="kicker">Requirements</p>
+          <h3>What Dayspring must do</h3>
+          <p>The promises the app keeps: gratitude first, one thing at a time, read-only care, and privacy that is structural rather than optional.</p>
+          <span class="go">Read the requirements &rarr;</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="journal" aria-labelledby="journal-title">
+    <div class="wrap">
+      <p class="eyebrow reveal">Build journal</p>
+      <h2 id="journal-title" class="reveal">The journal</h2>
+      <p class="lede reveal">Notes from the building of Dayspring, kept as the work goes: what was made, what was learned, and what changed.</p>
+
+      <div class="journal-panel glass reveal">
+        <div class="journal-body">
+          {{JOURNAL_HTML}}
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p class="updated">Last updated {{UPDATED}} &middot; release {{RELEASE}}</p>
+
+    <nav aria-label="Footer">
+      <a href="https://webspinner.com" rel="noopener">Webspinner</a>
+      <a href="https://johndavidmarx.com" rel="noopener">The author</a>
+      <a href="https://github.com/marxjd/dayspring" rel="noopener">GitHub</a>
+    </nav>
+
+    <p class="licence">&copy; 2026 Webspinner. All rights reserved &middot; source-available &middot; to use, fork or contribute, <a href="https://webspinner.com/book/">book a conversation</a> or write through <a href="https://johndavidmarx.com/#contact">johndavidmarx.com</a></p>
+
+    <p class="made">Made with care by Webspinner &mdash; sovereign AI for everyone, on hardware you can buy at a store.</p>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var items = document.querySelectorAll('.reveal');
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (reduce || !('IntersectionObserver' in window)) {
+      for (var i = 0; i < items.length; i++) { items[i].classList.add('is-visible'); }
+      return;
+    }
+
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+
+    for (var j = 0; j < items.length; j++) { observer.observe(items[j]); }
+  })();
+</script>
+
+</body>
+</html>
