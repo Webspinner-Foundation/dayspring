@@ -3,6 +3,7 @@
 
   run_gate.py release   facts.json     -> prints {"decision","reason"}; exit 0 only on allow
   run_gate.py review    facts.json     -> prints {"outcome","reason"}; exit 0 only on closed
+  run_gate.py work      facts.json     -> prints {"decision","reason"}; exit 0 only on proceed
   run_gate.py --test                   -> runs tests/*.json cases against both tables
 Facts are gathered by CI steps (tests, gitleaks, cargo-deny, cargo-audit, the PII scan) and by recorded owner
 decisions; this script only asks the table. No decision lives in this code.
@@ -11,8 +12,8 @@ import glob, json, os, sys
 import zen
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-TABLES = {"release": "release-gate.json", "review": "milestone-review.json"}
-PASS = {"release": ("decision", "allow"), "review": ("outcome", "closed")}
+TABLES = {"release": "release-gate.json", "review": "milestone-review.json", "work": "work-gate.json"}
+PASS = {"release": ("decision", "allow"), "review": ("outcome", "closed"), "work": ("decision", "proceed")}
 
 def decide(which, facts):
     eng = zen.ZenEngine()

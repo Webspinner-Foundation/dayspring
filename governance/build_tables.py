@@ -66,6 +66,34 @@ review = table("Milestone review",
      ({"owner_accepted": "false"}, {"outcome": q("awaiting-owner"), "reason": q("ready for the owner's review")}),
      ({}, {"outcome": q("closed"), "reason": q("milestone closed")})])
 
+S = lambda why: {"decision": q("stop"), "reason": q(why)}
+work = table("Work gate (keeps backlog work on track)",
+    [("Phase: start or close", "phase"), ("This item is next in the owner's order", "in_order"),
+     ("A committed script for this item exists", "item_script"), ("Kind of owner gate", "gate"),
+     ("Owner approved this item (recorded words)", "owner_approved"),
+     ("Touches a protected database", "touches_protected"), ("Owner approved that specific change", "protected_approved"),
+     ("Public sites answer and a baseline is saved", "sites_ok"), ("Drift check clean", "drift_clean"),
+     ("The item's own checks passed", "checks_passed"), ("Public sites no worse than the baseline", "sites_unchanged"),
+     ("Evidence file written", "evidence"), ("Handbook and state file updated", "docs_updated"),
+     ("Committed and pushed", "committed")],
+    [("Decision", "decision"), ("Reason", "reason")],
+    [({"phase": 'not ($ in ["start", "close"])'}, S("unknown phase")),
+     ({"touches_protected": "true", "protected_approved": "false"}, S("this item touches a protected database: the owner must approve that specific change")),
+     ({"phase": '"start"', "in_order": "false"}, S("not the next item in the owner's order")),
+     ({"phase": '"start"', "item_script": "false"}, S("no committed script for this item: write the script and its checks first")),
+     ({"phase": '"start"', "gate": '"security", "delete", "spend", "public"', "owner_approved": "false"}, S("owner gate: his approval of this item is not recorded")),
+     ({"phase": '"start"', "sites_ok": "false"}, S("the public sites did not answer or no baseline was saved")),
+     ({"phase": '"start"', "drift_clean": "false"}, S("the drift check is not clean: fix that first")),
+     ({"phase": '"start"'}, {"decision": q("proceed"), "reason": q("in order, scripted, approved where needed, sites and drift clean")}),
+     ({"phase": '"close"', "checks_passed": "false"}, S("the item's own checks did not pass")),
+     ({"phase": '"close"', "sites_unchanged": "false"}, S("a public site answers worse than before: roll back")),
+     ({"phase": '"close"', "evidence": "false"}, S("no evidence file: done needs evidence")),
+     ({"phase": '"close"', "drift_clean": "false"}, S("the drift check is not clean at close: this item left something unowned or out of line")),
+     ({"phase": '"close"', "docs_updated": "false"}, S("handbook or state file not updated: a change is not done until it is written down")),
+     ({"phase": '"close"', "committed": "false"}, S("not committed and pushed")),
+     ({"phase": '"close"'}, {"decision": q("proceed"), "reason": q("checked, sites unchanged, written down, pushed: mark done and start the next item")})])
+
 json.dump(release, open("release-gate.json", "w"), indent=1)
+json.dump(work, open("work-gate.json", "w"), indent=1)
 json.dump(review, open("milestone-review.json", "w"), indent=1)
-print("wrote release-gate.json, milestone-review.json")
+print("wrote release-gate.json, milestone-review.json, work-gate.json")

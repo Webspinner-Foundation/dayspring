@@ -1,0 +1,416 @@
+[
+ {
+  "name": "work: approved item in order may start",
+  "table": "work",
+  "facts": {
+   "phase": "start",
+   "in_order": true,
+   "item_script": true,
+   "gate": "security",
+   "owner_approved": true,
+   "touches_protected": false,
+   "protected_approved": false,
+   "sites_ok": true,
+   "drift_clean": true,
+   "checks_passed": false,
+   "sites_unchanged": false,
+   "evidence": false,
+   "docs_updated": false,
+   "committed": false
+  },
+  "expect": {
+   "decision": "proceed"
+  }
+ },
+ {
+  "name": "work: out of order refused",
+  "table": "work",
+  "facts": {
+   "phase": "start",
+   "in_order": false,
+   "item_script": true,
+   "gate": "security",
+   "owner_approved": true,
+   "touches_protected": false,
+   "protected_approved": false,
+   "sites_ok": true,
+   "drift_clean": true,
+   "checks_passed": false,
+   "sites_unchanged": false,
+   "evidence": false,
+   "docs_updated": false,
+   "committed": false
+  },
+  "expect": {
+   "decision": "stop"
+  }
+ },
+ {
+  "name": "work: no script refused",
+  "table": "work",
+  "facts": {
+   "phase": "start",
+   "in_order": true,
+   "item_script": false,
+   "gate": "security",
+   "owner_approved": true,
+   "touches_protected": false,
+   "protected_approved": false,
+   "sites_ok": true,
+   "drift_clean": true,
+   "checks_passed": false,
+   "sites_unchanged": false,
+   "evidence": false,
+   "docs_updated": false,
+   "committed": false
+  },
+  "expect": {
+   "decision": "stop"
+  }
+ },
+ {
+  "name": "work: security gate without approval refused",
+  "table": "work",
+  "facts": {
+   "phase": "start",
+   "in_order": true,
+   "item_script": true,
+   "gate": "security",
+   "owner_approved": false,
+   "touches_protected": false,
+   "protected_approved": false,
+   "sites_ok": true,
+   "drift_clean": true,
+   "checks_passed": false,
+   "sites_unchanged": false,
+   "evidence": false,
+   "docs_updated": false,
+   "committed": false
+  },
+  "expect": {
+   "decision": "stop"
+  }
+ },
+ {
+  "name": "work: delete gate without approval refused",
+  "table": "work",
+  "facts": {
+   "phase": "start",
+   "in_order": true,
+   "item_script": true,
+   "gate": "delete",
+   "owner_approved": false,
+   "touches_protected": false,
+   "protected_approved": false,
+   "sites_ok": true,
+   "drift_clean": true,
+   "checks_passed": false,
+   "sites_unchanged": false,
+   "evidence": false,
+   "docs_updated": false,
+   "committed": false
+  },
+  "expect": {
+   "decision": "stop"
+  }
+ },
+ {
+  "name": "work: ungated item needs no approval",
+  "table": "work",
+  "facts": {
+   "phase": "start",
+   "in_order": true,
+   "item_script": true,
+   "gate": "none",
+   "owner_approved": false,
+   "touches_protected": false,
+   "protected_approved": false,
+   "sites_ok": true,
+   "drift_clean": true,
+   "checks_passed": false,
+   "sites_unchanged": false,
+   "evidence": false,
+   "docs_updated": false,
+   "committed": false
+  },
+  "expect": {
+   "decision": "proceed"
+  }
+ },
+ {
+  "name": "work: protected database without specific approval refused",
+  "table": "work",
+  "facts": {
+   "phase": "start",
+   "in_order": true,
+   "item_script": true,
+   "gate": "security",
+   "owner_approved": true,
+   "touches_protected": true,
+   "protected_approved": false,
+   "sites_ok": true,
+   "drift_clean": true,
+   "checks_passed": false,
+   "sites_unchanged": false,
+   "evidence": false,
+   "docs_updated": false,
+   "committed": false
+  },
+  "expect": {
+   "decision": "stop"
+  }
+ },
+ {
+  "name": "work: protected database with specific approval may start",
+  "table": "work",
+  "facts": {
+   "phase": "start",
+   "in_order": true,
+   "item_script": true,
+   "gate": "security",
+   "owner_approved": true,
+   "touches_protected": true,
+   "protected_approved": true,
+   "sites_ok": true,
+   "drift_clean": true,
+   "checks_passed": false,
+   "sites_unchanged": false,
+   "evidence": false,
+   "docs_updated": false,
+   "committed": false
+  },
+  "expect": {
+   "decision": "proceed"
+  }
+ },
+ {
+  "name": "work: sites down refused",
+  "table": "work",
+  "facts": {
+   "phase": "start",
+   "in_order": true,
+   "item_script": true,
+   "gate": "security",
+   "owner_approved": true,
+   "touches_protected": false,
+   "protected_approved": false,
+   "sites_ok": false,
+   "drift_clean": true,
+   "checks_passed": false,
+   "sites_unchanged": false,
+   "evidence": false,
+   "docs_updated": false,
+   "committed": false
+  },
+  "expect": {
+   "decision": "stop"
+  }
+ },
+ {
+  "name": "work: drift refused",
+  "table": "work",
+  "facts": {
+   "phase": "start",
+   "in_order": true,
+   "item_script": true,
+   "gate": "security",
+   "owner_approved": true,
+   "touches_protected": false,
+   "protected_approved": false,
+   "sites_ok": true,
+   "drift_clean": false,
+   "checks_passed": false,
+   "sites_unchanged": false,
+   "evidence": false,
+   "docs_updated": false,
+   "committed": false
+  },
+  "expect": {
+   "decision": "stop"
+  }
+ },
+ {
+  "name": "work: clean close proceeds",
+  "table": "work",
+  "facts": {
+   "phase": "close",
+   "in_order": true,
+   "item_script": true,
+   "gate": "security",
+   "owner_approved": true,
+   "touches_protected": false,
+   "protected_approved": false,
+   "sites_ok": true,
+   "drift_clean": true,
+   "checks_passed": true,
+   "sites_unchanged": true,
+   "evidence": true,
+   "docs_updated": true,
+   "committed": true
+  },
+  "expect": {
+   "decision": "proceed"
+  }
+ },
+ {
+  "name": "work: failed checks cannot close",
+  "table": "work",
+  "facts": {
+   "phase": "close",
+   "in_order": true,
+   "item_script": true,
+   "gate": "security",
+   "owner_approved": true,
+   "touches_protected": false,
+   "protected_approved": false,
+   "sites_ok": true,
+   "drift_clean": true,
+   "checks_passed": false,
+   "sites_unchanged": true,
+   "evidence": true,
+   "docs_updated": true,
+   "committed": true
+  },
+  "expect": {
+   "decision": "stop"
+  }
+ },
+ {
+  "name": "work: worse site cannot close",
+  "table": "work",
+  "facts": {
+   "phase": "close",
+   "in_order": true,
+   "item_script": true,
+   "gate": "security",
+   "owner_approved": true,
+   "touches_protected": false,
+   "protected_approved": false,
+   "sites_ok": true,
+   "drift_clean": true,
+   "checks_passed": true,
+   "sites_unchanged": false,
+   "evidence": true,
+   "docs_updated": true,
+   "committed": true
+  },
+  "expect": {
+   "decision": "stop"
+  }
+ },
+ {
+  "name": "work: no evidence cannot close",
+  "table": "work",
+  "facts": {
+   "phase": "close",
+   "in_order": true,
+   "item_script": true,
+   "gate": "security",
+   "owner_approved": true,
+   "touches_protected": false,
+   "protected_approved": false,
+   "sites_ok": true,
+   "drift_clean": true,
+   "checks_passed": true,
+   "sites_unchanged": true,
+   "evidence": false,
+   "docs_updated": true,
+   "committed": true
+  },
+  "expect": {
+   "decision": "stop"
+  }
+ },
+ {
+  "name": "work: not written down cannot close",
+  "table": "work",
+  "facts": {
+   "phase": "close",
+   "in_order": true,
+   "item_script": true,
+   "gate": "security",
+   "owner_approved": true,
+   "touches_protected": false,
+   "protected_approved": false,
+   "sites_ok": true,
+   "drift_clean": true,
+   "checks_passed": true,
+   "sites_unchanged": true,
+   "evidence": true,
+   "docs_updated": false,
+   "committed": true
+  },
+  "expect": {
+   "decision": "stop"
+  }
+ },
+ {
+  "name": "work: not pushed cannot close",
+  "table": "work",
+  "facts": {
+   "phase": "close",
+   "in_order": true,
+   "item_script": true,
+   "gate": "security",
+   "owner_approved": true,
+   "touches_protected": false,
+   "protected_approved": false,
+   "sites_ok": true,
+   "drift_clean": true,
+   "checks_passed": true,
+   "sites_unchanged": true,
+   "evidence": true,
+   "docs_updated": true,
+   "committed": false
+  },
+  "expect": {
+   "decision": "stop"
+  }
+ },
+ {
+  "name": "work: unknown phase refused",
+  "table": "work",
+  "facts": {
+   "phase": "skip",
+   "in_order": true,
+   "item_script": true,
+   "gate": "security",
+   "owner_approved": true,
+   "touches_protected": false,
+   "protected_approved": false,
+   "sites_ok": true,
+   "drift_clean": true,
+   "checks_passed": false,
+   "sites_unchanged": false,
+   "evidence": false,
+   "docs_updated": false,
+   "committed": false
+  },
+  "expect": {
+   "decision": "stop"
+  }
+ },
+ {
+  "name": "work: drift at close cannot close",
+  "table": "work",
+  "facts": {
+   "phase": "close",
+   "in_order": true,
+   "item_script": true,
+   "gate": "security",
+   "owner_approved": true,
+   "touches_protected": false,
+   "protected_approved": false,
+   "sites_ok": true,
+   "drift_clean": false,
+   "checks_passed": true,
+   "sites_unchanged": true,
+   "evidence": true,
+   "docs_updated": true,
+   "committed": true
+  },
+  "expect": {
+   "decision": "stop"
+  }
+ }
+]

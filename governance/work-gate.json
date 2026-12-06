@@ -1,0 +1,435 @@
+{
+ "nodes": [
+  {
+   "id": "in",
+   "type": "inputNode",
+   "position": {
+    "x": 100,
+    "y": 200
+   },
+   "name": "Request"
+  },
+  {
+   "id": "t",
+   "type": "decisionTableNode",
+   "position": {
+    "x": 380,
+    "y": 200
+   },
+   "name": "Work gate (keeps backlog work on track)",
+   "content": {
+    "hitPolicy": "first",
+    "inputs": [
+     {
+      "id": "i0",
+      "name": "Phase: start or close",
+      "field": "phase",
+      "type": "expression"
+     },
+     {
+      "id": "i1",
+      "name": "This item is next in the owner's order",
+      "field": "in_order",
+      "type": "expression"
+     },
+     {
+      "id": "i2",
+      "name": "A committed script for this item exists",
+      "field": "item_script",
+      "type": "expression"
+     },
+     {
+      "id": "i3",
+      "name": "Kind of owner gate",
+      "field": "gate",
+      "type": "expression"
+     },
+     {
+      "id": "i4",
+      "name": "Owner approved this item (recorded words)",
+      "field": "owner_approved",
+      "type": "expression"
+     },
+     {
+      "id": "i5",
+      "name": "Touches a protected database",
+      "field": "touches_protected",
+      "type": "expression"
+     },
+     {
+      "id": "i6",
+      "name": "Owner approved that specific change",
+      "field": "protected_approved",
+      "type": "expression"
+     },
+     {
+      "id": "i7",
+      "name": "Public sites answer and a baseline is saved",
+      "field": "sites_ok",
+      "type": "expression"
+     },
+     {
+      "id": "i8",
+      "name": "Drift check clean",
+      "field": "drift_clean",
+      "type": "expression"
+     },
+     {
+      "id": "i9",
+      "name": "The item's own checks passed",
+      "field": "checks_passed",
+      "type": "expression"
+     },
+     {
+      "id": "i10",
+      "name": "Public sites no worse than the baseline",
+      "field": "sites_unchanged",
+      "type": "expression"
+     },
+     {
+      "id": "i11",
+      "name": "Evidence file written",
+      "field": "evidence",
+      "type": "expression"
+     },
+     {
+      "id": "i12",
+      "name": "Handbook and state file updated",
+      "field": "docs_updated",
+      "type": "expression"
+     },
+     {
+      "id": "i13",
+      "name": "Committed and pushed",
+      "field": "committed",
+      "type": "expression"
+     }
+    ],
+    "outputs": [
+     {
+      "id": "o0",
+      "name": "Decision",
+      "field": "decision",
+      "type": "expression"
+     },
+     {
+      "id": "o1",
+      "name": "Reason",
+      "field": "reason",
+      "type": "expression"
+     }
+    ],
+    "rules": [
+     {
+      "_id": "r00",
+      "i0": "not ($ in [\"start\", \"close\"])",
+      "i1": "",
+      "i2": "",
+      "i3": "",
+      "i4": "",
+      "i5": "",
+      "i6": "",
+      "i7": "",
+      "i8": "",
+      "i9": "",
+      "i10": "",
+      "i11": "",
+      "i12": "",
+      "i13": "",
+      "o0": "\"stop\"",
+      "o1": "\"unknown phase\""
+     },
+     {
+      "_id": "r01",
+      "i0": "",
+      "i1": "",
+      "i2": "",
+      "i3": "",
+      "i4": "",
+      "i5": "true",
+      "i6": "false",
+      "i7": "",
+      "i8": "",
+      "i9": "",
+      "i10": "",
+      "i11": "",
+      "i12": "",
+      "i13": "",
+      "o0": "\"stop\"",
+      "o1": "\"this item touches a protected database: the owner must approve that specific change\""
+     },
+     {
+      "_id": "r02",
+      "i0": "\"start\"",
+      "i1": "false",
+      "i2": "",
+      "i3": "",
+      "i4": "",
+      "i5": "",
+      "i6": "",
+      "i7": "",
+      "i8": "",
+      "i9": "",
+      "i10": "",
+      "i11": "",
+      "i12": "",
+      "i13": "",
+      "o0": "\"stop\"",
+      "o1": "\"not the next item in the owner's order\""
+     },
+     {
+      "_id": "r03",
+      "i0": "\"start\"",
+      "i1": "",
+      "i2": "false",
+      "i3": "",
+      "i4": "",
+      "i5": "",
+      "i6": "",
+      "i7": "",
+      "i8": "",
+      "i9": "",
+      "i10": "",
+      "i11": "",
+      "i12": "",
+      "i13": "",
+      "o0": "\"stop\"",
+      "o1": "\"no committed script for this item: write the script and its checks first\""
+     },
+     {
+      "_id": "r04",
+      "i0": "\"start\"",
+      "i1": "",
+      "i2": "",
+      "i3": "\"security\", \"delete\", \"spend\", \"public\"",
+      "i4": "false",
+      "i5": "",
+      "i6": "",
+      "i7": "",
+      "i8": "",
+      "i9": "",
+      "i10": "",
+      "i11": "",
+      "i12": "",
+      "i13": "",
+      "o0": "\"stop\"",
+      "o1": "\"owner gate: his approval of this item is not recorded\""
+     },
+     {
+      "_id": "r05",
+      "i0": "\"start\"",
+      "i1": "",
+      "i2": "",
+      "i3": "",
+      "i4": "",
+      "i5": "",
+      "i6": "",
+      "i7": "false",
+      "i8": "",
+      "i9": "",
+      "i10": "",
+      "i11": "",
+      "i12": "",
+      "i13": "",
+      "o0": "\"stop\"",
+      "o1": "\"the public sites did not answer or no baseline was saved\""
+     },
+     {
+      "_id": "r06",
+      "i0": "\"start\"",
+      "i1": "",
+      "i2": "",
+      "i3": "",
+      "i4": "",
+      "i5": "",
+      "i6": "",
+      "i7": "",
+      "i8": "false",
+      "i9": "",
+      "i10": "",
+      "i11": "",
+      "i12": "",
+      "i13": "",
+      "o0": "\"stop\"",
+      "o1": "\"the drift check is not clean: fix that first\""
+     },
+     {
+      "_id": "r07",
+      "i0": "\"start\"",
+      "i1": "",
+      "i2": "",
+      "i3": "",
+      "i4": "",
+      "i5": "",
+      "i6": "",
+      "i7": "",
+      "i8": "",
+      "i9": "",
+      "i10": "",
+      "i11": "",
+      "i12": "",
+      "i13": "",
+      "o0": "\"proceed\"",
+      "o1": "\"in order, scripted, approved where needed, sites and drift clean\""
+     },
+     {
+      "_id": "r08",
+      "i0": "\"close\"",
+      "i1": "",
+      "i2": "",
+      "i3": "",
+      "i4": "",
+      "i5": "",
+      "i6": "",
+      "i7": "",
+      "i8": "",
+      "i9": "false",
+      "i10": "",
+      "i11": "",
+      "i12": "",
+      "i13": "",
+      "o0": "\"stop\"",
+      "o1": "\"the item's own checks did not pass\""
+     },
+     {
+      "_id": "r09",
+      "i0": "\"close\"",
+      "i1": "",
+      "i2": "",
+      "i3": "",
+      "i4": "",
+      "i5": "",
+      "i6": "",
+      "i7": "",
+      "i8": "",
+      "i9": "",
+      "i10": "false",
+      "i11": "",
+      "i12": "",
+      "i13": "",
+      "o0": "\"stop\"",
+      "o1": "\"a public site answers worse than before: roll back\""
+     },
+     {
+      "_id": "r10",
+      "i0": "\"close\"",
+      "i1": "",
+      "i2": "",
+      "i3": "",
+      "i4": "",
+      "i5": "",
+      "i6": "",
+      "i7": "",
+      "i8": "",
+      "i9": "",
+      "i10": "",
+      "i11": "false",
+      "i12": "",
+      "i13": "",
+      "o0": "\"stop\"",
+      "o1": "\"no evidence file: done needs evidence\""
+     },
+     {
+      "_id": "r11",
+      "i0": "\"close\"",
+      "i1": "",
+      "i2": "",
+      "i3": "",
+      "i4": "",
+      "i5": "",
+      "i6": "",
+      "i7": "",
+      "i8": "false",
+      "i9": "",
+      "i10": "",
+      "i11": "",
+      "i12": "",
+      "i13": "",
+      "o0": "\"stop\"",
+      "o1": "\"the drift check is not clean at close: this item left something unowned or out of line\""
+     },
+     {
+      "_id": "r12",
+      "i0": "\"close\"",
+      "i1": "",
+      "i2": "",
+      "i3": "",
+      "i4": "",
+      "i5": "",
+      "i6": "",
+      "i7": "",
+      "i8": "",
+      "i9": "",
+      "i10": "",
+      "i11": "",
+      "i12": "false",
+      "i13": "",
+      "o0": "\"stop\"",
+      "o1": "\"handbook or state file not updated: a change is not done until it is written down\""
+     },
+     {
+      "_id": "r13",
+      "i0": "\"close\"",
+      "i1": "",
+      "i2": "",
+      "i3": "",
+      "i4": "",
+      "i5": "",
+      "i6": "",
+      "i7": "",
+      "i8": "",
+      "i9": "",
+      "i10": "",
+      "i11": "",
+      "i12": "",
+      "i13": "false",
+      "o0": "\"stop\"",
+      "o1": "\"not committed and pushed\""
+     },
+     {
+      "_id": "r14",
+      "i0": "\"close\"",
+      "i1": "",
+      "i2": "",
+      "i3": "",
+      "i4": "",
+      "i5": "",
+      "i6": "",
+      "i7": "",
+      "i8": "",
+      "i9": "",
+      "i10": "",
+      "i11": "",
+      "i12": "",
+      "i13": "",
+      "o0": "\"proceed\"",
+      "o1": "\"checked, sites unchanged, written down, pushed: mark done and start the next item\""
+     }
+    ]
+   }
+  },
+  {
+   "id": "out",
+   "type": "outputNode",
+   "position": {
+    "x": 700,
+    "y": 200
+   },
+   "name": "Response"
+  }
+ ],
+ "edges": [
+  {
+   "id": "e1",
+   "sourceId": "in",
+   "targetId": "t",
+   "type": "edge"
+  },
+  {
+   "id": "e2",
+   "sourceId": "t",
+   "targetId": "out",
+   "type": "edge"
+  }
+ ]
+}

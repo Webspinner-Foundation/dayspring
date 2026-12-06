@@ -14,11 +14,13 @@ build/assemble_spa.py
 build/spa-template.html
 governance/release-gate.json
 governance/milestone-review.json
+governance/work-gate.json
 governance/run_gate.py
 governance/build_tables.py
 governance/requirements.txt
 governance/tests/cases.json
 governance/tests/cases.py
+governance/tests/work-cases.json
 publish/allowlist.txt
 publish/public/public-journal.md => docs/public-journal.md
 publish/public/README.md => README.md
